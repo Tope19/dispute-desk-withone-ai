@@ -1,5 +1,7 @@
 "use client";
 
+import Link from "next/link";
+import { useRouter } from "next/navigation";
 import { useState } from "react";
 import { EVIDENCE_FIELDS } from "@/lib/evidence";
 import type { Suggestion } from "@/lib/evidence-store";
@@ -23,22 +25,28 @@ const formatDate = (iso: string) =>
 const MESSAGES = {
   idle: "Saving keeps your draft here. Nothing goes to Stripe.",
   saving: "Saving…",
-  saved: "Draft saved. Nothing has gone to Stripe.",
   error: "We couldn't save your draft. Your changes are still here, so try again.",
 };
 
 export function EvidenceBuilder(props: Props) {
+  const router = useRouter();
   const { caseId, suggestions, savedRebuttal, details } = props;
+  const chosenFrom = (ids: Set<string>) =>
+    suggestions.filter(({ id }) => ids.has(id));
+  const draftFor = (ids: Set<string>) =>
+    draftRebuttal({
+      ...details,
+      fields: chosenFrom(ids).map(({ field }) => field),
+    });
   const [ticked, setTicked] = useState(() => new Set(props.savedIds));
-  const [edited, setEdited] = useState(savedRebuttal);
+  // A saved draft only counts as the user's own if they changed the template.
+  const [edited, setEdited] = useState(() =>
+    savedRebuttal === draftFor(new Set(props.savedIds)) ? null : savedRebuttal,
+  );
   const [status, setStatus] = useState<keyof typeof MESSAGES>("idle");
 
-  const chosen = suggestions.filter(({ id }) => ticked.has(id));
   // The draft follows the ticks until the user writes their own.
-  const draft = draftRebuttal({
-    ...details,
-    fields: chosen.map(({ field }) => field),
-  });
+  const draft = draftFor(ticked);
   const rebuttal = edited ?? draft;
 
   function toggle(id: string) {
@@ -53,9 +61,15 @@ export function EvidenceBuilder(props: Props) {
     const response = await fetch(`/api/cases/${caseId}/evidence`, {
       method: "PUT",
       headers: { "content-type": "application/json" },
-      body: JSON.stringify({ messageIds: chosen.map(({ id }) => id), rebuttal }),
+      body: JSON.stringify({
+        messageIds: chosenFrom(ticked).map(({ id }) => id),
+        rebuttal,
+      }),
     }).catch(() => null);
-    setStatus(response?.ok ? "saved" : "error");
+    if (!response?.ok) return setStatus("error");
+    // The review reads the saved draft, so it doesn't search Gmail again.
+    router.push(`/cases/${caseId}`);
+    router.refresh();
   }
 
   return (
@@ -124,11 +138,16 @@ export function EvidenceBuilder(props: Props) {
         <button
           type="button"
           onClick={save}
-          disabled={status === "saving"}
+          disabled={status === "saving" || !rebuttal.trim()}
           className="rounded-lg bg-foreground px-4 py-2 font-medium text-background disabled:opacity-60"
         >
-          Save draft
+          Save and review
         </button>
+        {savedRebuttal !== null && (
+          <Link href={`/cases/${caseId}`} className="text-sm underline">
+            Cancel
+          </Link>
+        )}
         <p role="status" className="text-sm">
           {MESSAGES[status]}
         </p>

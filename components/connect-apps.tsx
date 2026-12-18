@@ -4,7 +4,21 @@ import { ConnectButton } from "@withone/connect/react";
 import { useRouter } from "next/navigation";
 import { useState } from "react";
 
-export function ConnectApps({ connected }: { connected: boolean }) {
+type Props = {
+  connected: boolean;
+  label?: string;
+  /** Opens this app first on One's page. */
+  openApp?: string;
+  /** The path to come back to. */
+  returnTo?: string;
+};
+
+export function ConnectApps({
+  connected,
+  label = "Connect Stripe and Gmail",
+  openApp,
+  returnTo,
+}: Props) {
   const router = useRouter();
   const [error, setError] = useState<string | null>(null);
 
@@ -13,7 +27,9 @@ export function ConnectApps({ connected }: { connected: boolean }) {
       <ConnectButton
         authorizeUrl="/api/one/authorize"
         logos={["stripe", "gmail"]}
-        label="Connect Stripe and Gmail"
+        label={label}
+        openApp={openApp}
+        returnTo={returnTo}
         connected={connected}
         onSuccess={() => router.refresh()}
         onError={setError}
