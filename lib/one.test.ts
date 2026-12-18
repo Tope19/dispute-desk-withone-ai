@@ -43,7 +43,7 @@ test("runs the action on the right connection and returns its data", async () =>
     expect.objectContaining({
       ...input,
       connectionKey: "stripe-key",
-      actionId: ACTIONS.stripe.retrieveDispute,
+      ...ACTIONS.stripe.retrieveDispute,
     }),
   );
 });

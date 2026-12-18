@@ -3,20 +3,8 @@ import { CaseList } from "@/components/case-list";
 import { ConnectApps } from "@/components/connect-apps";
 import { recovered } from "@/lib/case-display";
 import { listCases, syncCases } from "@/lib/cases";
-import { BlockedByGrantError, GrantRevokedError } from "@/lib/one-errors";
+import { problemOf } from "@/lib/one-errors";
 import { currentUserId } from "@/lib/session";
-
-/** Syncs, and says what went wrong instead of throwing. */
-async function trySync(userId: string) {
-  try {
-    await syncCases(userId);
-    return null;
-  } catch (error) {
-    if (error instanceof GrantRevokedError) return "revoked";
-    if (error instanceof BlockedByGrantError) return "blocked";
-    return "failed";
-  }
-}
 
 const NOTICES = {
   blocked:
@@ -26,7 +14,9 @@ const NOTICES = {
 
 async function Cases() {
   const userId = await currentUserId();
-  const problem = userId ? await trySync(userId) : "revoked";
+  const problem = userId
+    ? await syncCases(userId).then(() => null, problemOf)
+    : "revoked";
   if (!userId || problem === "revoked") {
     return (
       <section className="flex flex-col items-start gap-4">

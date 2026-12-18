@@ -28,3 +28,14 @@ export class OneCallError extends Error {
     super(message);
   }
 }
+
+export type Problem = "revoked" | "blocked" | "failed";
+
+/** What the UI needs to know about a failed call. */
+export function problemOf(error: unknown): Problem {
+  if (error instanceof GrantRevokedError) return "revoked";
+  if (error instanceof BlockedByGrantError) return "blocked";
+  return "failed";
+}
+
+export const PROBLEM_STATUS = { revoked: 403, blocked: 403, failed: 502 };

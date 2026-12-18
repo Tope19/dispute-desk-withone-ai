@@ -18,6 +18,8 @@ beforeEach(async () => {
   replies = {
     listDisputes: { data: [dispute("dp_1")], has_more: false },
     retrieveCharge: {
+      created: 1_797_600_000,
+      description: "Order #1042",
       customer: "cus_1",
       receipt_email: null,
       billing_details: { name: null, email: null },
@@ -54,7 +56,11 @@ test("a second sync updates the case instead of adding one", async () => {
   await syncCases(USER);
   replies.listDisputes = { data: [dispute("dp_1", "won")], has_more: false };
   await syncCases(USER);
-  expect(await listCases(USER)).toMatchObject([{ status: "won" }]);
+  expect(await listCases(USER)).toMatchObject([
+    { status: "won", customerEmail: "ada@example.com" },
+  ]);
+  const charges = callOne.mock.calls.filter((call) => call[2] === "retrieveCharge");
+  expect(charges).toHaveLength(1);
 });
 
 test("reads every page", async () => {
