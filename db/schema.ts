@@ -39,6 +39,10 @@ export const cases = pgTable(
     status: text("status").notNull(),
     customerName: text("customer_name"),
     customerEmail: text("customer_email"),
+    description: text("description"),
+    chargedAt: timestamp("charged_at", { withTimezone: true }),
+    /** The user's draft. Reaches Stripe only when they save or file it. */
+    rebuttal: text("rebuttal"),
     dueBy: timestamp("due_by", { withTimezone: true }),
     createdAt,
   },

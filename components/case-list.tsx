@@ -1,3 +1,4 @@
+import Link from "next/link";
 import type { Case } from "@/lib/cases";
 import {
   deadline,
@@ -28,7 +29,11 @@ export function CaseList({ cases, now }: { cases: Case[]; now: Date }) {
   return (
     <ul className="divide-y divide-foreground/10 border-y border-foreground/10">
       {cases.map((item) => (
-        <li key={item.id} className="flex justify-between gap-4 py-4">
+        <li key={item.id}>
+          <Link
+            href={`/cases/${item.id}`}
+            className="flex justify-between gap-4 py-4 hover:bg-foreground/5"
+          >
           <div className="min-w-0">
             <p className="font-medium">{humanize(item.reason)}</p>
             <p className="truncate text-sm opacity-70">
@@ -43,6 +48,7 @@ export function CaseList({ cases, now }: { cases: Case[]; now: Date }) {
               <Status item={item} now={now} />
             </p>
           </div>
+          </Link>
         </li>
       ))}
     </ul>

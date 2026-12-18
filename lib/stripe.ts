@@ -18,6 +18,8 @@ const disputePageSchema = z.object({
   has_more: z.boolean(),
 });
 const chargeSchema = z.object({
+  created: z.number(),
+  description: z.string().nullable(),
   customer: z.string().nullable(),
   receipt_email: z.string().nullable(),
   billing_details: z.object({
@@ -47,15 +49,21 @@ export async function fetchDisputes(userId: string): Promise<Dispute[]> {
 }
 
 /** Follows charge to customer. The charge's own details win when present. */
-export async function fetchCustomer(userId: string, chargeId: string) {
+export async function fetchCharge(userId: string, chargeId: string) {
   const charge = chargeSchema.parse(
     await callOne(userId, "stripe", "retrieveCharge", {
       pathParams: { charge: chargeId },
     }),
   );
-  const name = charge.billing_details.name;
-  const email = charge.billing_details.email ?? charge.receipt_email;
-  if (!charge.customer || (name && email)) return { name, email };
+  const details = {
+    chargedAt: new Date(charge.created * 1000),
+    description: charge.description,
+  };
+  const customerName = charge.billing_details.name;
+  const customerEmail = charge.billing_details.email ?? charge.receipt_email;
+  if (!charge.customer || (customerName && customerEmail)) {
+    return { ...details, customerName, customerEmail };
+  }
 
   const customer = customerSchema.parse(
     await callOne(userId, "stripe", "retrieveCustomer", {
@@ -63,7 +71,8 @@ export async function fetchCustomer(userId: string, chargeId: string) {
     }),
   );
   return {
-    name: name ?? customer.name ?? null,
-    email: email ?? customer.email ?? null,
+    ...details,
+    customerName: customerName ?? customer.name ?? null,
+    customerEmail: customerEmail ?? customer.email ?? null,
   };
 }
