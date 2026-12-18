@@ -1,8 +1,12 @@
 import { Suspense } from "react";
 import { CaseList } from "@/components/case-list";
-import { ConnectApps } from "@/components/connect-apps";
+import { Reconnect } from "@/components/reconnect";
+import { TrustPanel } from "@/components/trust-panel";
+import { recentActivity } from "@/lib/activity";
 import { recovered } from "@/lib/case-display";
 import { listCases, syncCases } from "@/lib/cases";
+import { describeGrant } from "@/lib/grant";
+import { isConnected, listConnections } from "@/lib/one";
 import { problemOf } from "@/lib/one-errors";
 import { currentUserId } from "@/lib/session";
 
@@ -12,18 +16,25 @@ const NOTICES = {
   failed: "We couldn't reach Stripe, so this list may be out of date.",
 };
 
+async function Trust({ userId }: { userId: string }) {
+  const connections = await listConnections(userId).catch(() => null);
+  if (!connections) return <p role="status">We couldn&apos;t read your access from One.</p>;
+  return (
+    <TrustPanel
+      grants={describeGrant(connections)}
+      activity={await recentActivity(userId)}
+    />
+  );
+}
+
 async function Cases() {
   const userId = await currentUserId();
-  const problem = userId
-    ? await syncCases(userId).then(() => null, problemOf)
-    : "revoked";
-  if (!userId || problem === "revoked") {
-    return (
-      <section className="flex flex-col items-start gap-4">
-        <p>Connect Stripe and Gmail to see your disputes.</p>
-        <ConnectApps connected={false} />
-      </section>
-    );
+  if (!userId || !(await isConnected(userId))) {
+    return <Reconnect wasConnected={false} returnTo="/dashboard" />;
+  }
+  const problem = await syncCases(userId).then(() => null, problemOf);
+  if (problem === "revoked") {
+    return <Reconnect wasConnected returnTo="/dashboard" />;
   }
 
   const cases = await listCases(userId);
@@ -38,6 +49,9 @@ async function Cases() {
       </section>
       {problem && <p role="status">{NOTICES[problem]}</p>}
       <CaseList cases={cases} now={new Date()} />
+      <Suspense fallback={<p role="status">Reading your access from One…</p>}>
+        <Trust userId={userId} />
+      </Suspense>
     </>
   );
 }

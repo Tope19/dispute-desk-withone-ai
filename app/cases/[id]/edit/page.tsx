@@ -1,8 +1,8 @@
 import { notFound, redirect } from "next/navigation";
 import { Suspense } from "react";
 import { CaseHeader } from "@/components/case-header";
-import { ConnectApps } from "@/components/connect-apps";
 import { EvidenceBuilder } from "@/components/evidence-builder";
+import { Reconnect } from "@/components/reconnect";
 import { formatMoney, needsResponse } from "@/lib/case-display";
 import { findCase, type Case } from "@/lib/cases";
 import { listEvidence, suggestEvidence } from "@/lib/evidence-store";
@@ -24,12 +24,7 @@ async function Evidence({ item }: { item: Case }) {
     listEvidence(item.id),
   ]);
   if (result.problem === "revoked") {
-    return (
-      <section className="flex flex-col items-start gap-4">
-        <p>Dispute Desk can&apos;t reach your Gmail. Reconnect to continue.</p>
-        <ConnectApps connected={false} returnTo={`/cases/${item.id}/edit`} />
-      </section>
-    );
+    return <Reconnect wasConnected returnTo={`/cases/${item.id}/edit`} />;
   }
   // Without the emails on screen, saving would drop the earlier selection.
   if (result.problem && saved.length > 0) {
