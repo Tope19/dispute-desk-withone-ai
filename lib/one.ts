@@ -8,6 +8,7 @@ import {
   type RunActionInput,
   type RunActionResult,
 } from "@withone/connect/server";
+import { io } from "next/cache";
 import { logActivity } from "./activity";
 import { env } from "./env";
 import { ACTIONS, type Action, type App } from "./one-actions";
@@ -93,6 +94,8 @@ export async function callOne<A extends App>(
   action: Action<A>,
   input: ActionInput = {},
 ): Promise<unknown> {
+  // Waits for a real request: a prerender or prefetch must never call One.
+  await io();
   const requestId = crypto.randomUUID();
   const log = (outcome: "ok" | "blocked" | "error", message: string) =>
     logActivity({ userId, app, action, outcome, requestId, message });
