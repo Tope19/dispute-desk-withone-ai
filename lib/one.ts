@@ -9,9 +9,10 @@ import {
   type RunActionResult,
 } from "@withone/connect/server";
 import { io } from "next/cache";
+import { cache } from "react";
 import { logActivity } from "./activity";
 import { env } from "./env";
-import { ACTIONS, type Action, type App } from "./one-actions";
+import { ACTIONS, type Action, type ActionRoute, type App } from "./one-actions";
 import { BlockedByGrantError, GrantRevokedError, OneCallError } from "./one-errors";
 import { currentUserId } from "./session";
 import { userStore } from "./user-store";
@@ -38,6 +39,9 @@ function one(): OneConnectClient {
     userStore,
   }));
 }
+
+/** Reads the grant once per page render. One still checks it on every call. */
+const readGrant = cache((userId: string) => one().listConnections(userId));
 
 /** Serves /api/one/authorize and /api/one/callback. */
 export function handleConnectRoute(request: Request): Promise<Response> {
@@ -73,7 +77,7 @@ export async function listConnections(
 ): Promise<ReachableConnection[]> {
   const entry = { userId, app: "one", action: "listConnections" };
   try {
-    const connections = await one().listConnections(userId);
+    const connections = await readGrant(userId);
     await logActivity({ ...entry, outcome: "ok", message: "Read the grant" });
     return connections;
   } catch (cause) {
@@ -102,13 +106,13 @@ export async function callOne<A extends App>(
 
   let result: RunActionResult;
   try {
-    const connections = await one().listConnections(userId);
+    const connections = await readGrant(userId);
     const connection = connections.find(({ platform }) => platform === app);
     if (!connection) throw new GrantRevokedError(app);
     result = await one().runAction(userId, {
       ...input,
       connectionKey: connection.key,
-      actionId: ACTIONS[app][action] as string,
+      ...(ACTIONS[app][action] as ActionRoute),
       headers: { "x-request-id": requestId },
     });
   } catch (cause) {
