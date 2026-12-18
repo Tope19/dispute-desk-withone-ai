@@ -14,7 +14,8 @@ const geistMono = Geist_Mono({
 
 export const metadata: Metadata = {
   title: "Dispute Desk",
-  description: "Build chargeback evidence from emails you choose.",
+  description: 
+    "A customer asks the bank for their money back. Find the emails that prove you delivered.",
 };
 
 export default function RootLayout({ children }: LayoutProps<"/">) {

@@ -19,6 +19,7 @@ vi.mock("@/db", () => ({ db: () => database }));
 const USER = "user-1";
 let item: Case;
 let liveStatus: string;
+let livemode: boolean;
 
 beforeEach(async () => {
   await database.delete(users);
@@ -44,6 +45,7 @@ beforeEach(async () => {
     approvedAt: new Date(),
   });
   liveStatus = "needs_response";
+  livemode = false;
   mocks.currentUserId.mockResolvedValue(USER);
   mocks.callOne.mockReset();
   mocks.callOne.mockImplementation(async (_user, _app, action, input) => ({
@@ -51,6 +53,7 @@ beforeEach(async () => {
       action === "updateDispute" && input.body.submit
         ? "under_review"
         : liveStatus,
+    livemode,
   }));
 });
 
@@ -106,6 +109,15 @@ test("files nothing when the draft changed after the review", async () => {
 test("files nothing when Stripe says it is already filed", async () => {
   liveStatus = "under_review";
   expect((await send(file, { token: await token() })).status).toBe(409);
+  expect(updates()).toEqual([]);
+});
+
+test.each([
+  ["saves", save],
+  ["files", file],
+])("never %s a live dispute", async (_name, route) => {
+  livemode = true;
+  expect((await send(route, { token: await token() })).status).toBe(502);
   expect(updates()).toEqual([]);
 });
 

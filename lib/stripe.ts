@@ -3,7 +3,10 @@ import { z } from "zod";
 import { callOne } from "./one";
 import type { StripeEvidence } from "./stripe-evidence";
 
-/** Reads from Stripe through One, keeping only the fields we use. */
+/**
+ * Reads from Stripe through One, keeping only the fields we use. Test mode
+ * only: live disputes are skipped here, and refused before any write.
+ */
 
 const disputeSchema = z.object({
   id: z.string(),
@@ -13,7 +16,9 @@ const disputeSchema = z.object({
   reason: z.string(),
   status: z.string(),
   evidence_details: z.object({ due_by: z.number().nullable() }),
+  livemode: z.boolean(),
 });
+const testDisputeSchema = disputeSchema.extend({ livemode: z.literal(false) });
 const disputePageSchema = z.object({
   data: z.array(disputeSchema),
   has_more: z.boolean(),
@@ -45,7 +50,9 @@ export async function fetchDisputes(userId: string): Promise<Dispute[]> {
       }),
     );
     disputes.push(...page.data);
-    if (!page.has_more || page.data.length === 0) return disputes;
+    if (!page.has_more || page.data.length === 0) {
+      return disputes.filter(({ livemode }) => !livemode);
+    }
   }
 }
 
@@ -53,7 +60,7 @@ export async function fetchDispute(
   userId: string,
   disputeId: string,
 ): Promise<Dispute> {
-  return disputeSchema.parse(
+  return testDisputeSchema.parse(
     await callOne(userId, "stripe", "retrieveDispute", {
       pathParams: { dispute: disputeId },
     }),
@@ -90,7 +97,9 @@ export async function fetchCharge(userId: string, chargeId: string) {
 }
 
 const statusSchema = z.object({ status: z.string() });
+const testStatusSchema = statusSchema.extend({ livemode: z.literal(false) });
 
+/** Read before every write, so a live dispute stops here. */
 export async function fetchDisputeStatus(
   userId: string,
   disputeId: string,
@@ -98,7 +107,7 @@ export async function fetchDisputeStatus(
   const reply = await callOne(userId, "stripe", "retrieveDispute", {
     pathParams: { dispute: disputeId },
   });
-  return statusSchema.parse(reply).status;
+  return testStatusSchema.parse(reply).status;
 }
 
 /**

@@ -42,6 +42,7 @@ function dispute(id: string, status = "needs_response") {
     currency: "usd",
     reason: "fraudulent",
     evidence_details: { due_by: 1_798_329_599 },
+    livemode: false,
   };
 }
 
@@ -69,6 +70,15 @@ test("reads every page", async () => {
   await syncCases(USER);
   expect(await listCases(USER)).toHaveLength(2);
   expect(callOne.mock.calls[1][3].query.starting_after).toBe("dp_1");
+});
+
+test("skips live disputes: test mode only", async () => {
+  replies.listDisputes = {
+    data: [dispute("dp_1"), { ...dispute("dp_live"), livemode: true }],
+    has_more: false,
+  };
+  await syncCases(USER);
+  expect(await listCases(USER)).toMatchObject([{ disputeId: "dp_1" }]);
 });
 
 test("keeps the case when the grant hides the customer", async () => {
