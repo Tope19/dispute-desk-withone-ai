@@ -2,6 +2,8 @@
 
 **A customer says the order never arrived and asks the bank for their money back. Dispute Desk finds the emails that prove you delivered, and sends them only when you say so.**
 
+**[Open the live app](https://dispute-desk-withone-ai.vercel.app)**
+
 Built on [One](https://withone.ai): One Connect for access, its trust controls for safety, and One Relay for events. It runs in Stripe **test mode** only.
 
 ## What it does
