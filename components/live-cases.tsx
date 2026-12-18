@@ -4,7 +4,7 @@ import { useRouter } from "next/navigation";
 import { useEffect, useTransition } from "react";
 import { Button } from "@/components/ui/button";
 
-const POLL_MS = 5000;
+const POLL_MS = 3000;
 
 /** Shows new cases as they arrive, and syncs with Stripe on request. */
 export function LiveCases({ version }: { version: string }) {
@@ -12,15 +12,31 @@ export function LiveCases({ version }: { version: string }) {
   const [syncing, startSync] = useTransition();
 
   useEffect(() => {
-    const timer = setInterval(async () => {
+    // One refresh at a time. This runs again when it ends.
+    if (syncing) return;
+    let stopped = false;
+    async function check() {
       if (document.hidden) return;
-      const response = await fetch("/api/cases/version").catch(() => null);
-      if (!response?.ok) return;
-      const latest = await response.json();
-      if (latest.version !== version) router.refresh();
-    }, POLL_MS);
-    return () => clearInterval(timer);
-  }, [router, version]);
+      const response = await fetch("/api/cases/version", {
+        cache: "no-store",
+      }).catch(() => null);
+      const latest = response?.ok
+        ? await response.json().catch(() => null)
+        : null;
+      if (stopped || !latest || latest.version === version) return;
+      startSync(() => router.refresh());
+    }
+    const timer = setInterval(check, POLL_MS);
+    // Browsers slow timers in hidden tabs, so don't wait for the next one.
+    document.addEventListener("visibilitychange", check);
+    window.addEventListener("focus", check);
+    return () => {
+      stopped = true;
+      clearInterval(timer);
+      document.removeEventListener("visibilitychange", check);
+      window.removeEventListener("focus", check);
+    };
+  }, [router, version, syncing]);
 
   return (
     <Button

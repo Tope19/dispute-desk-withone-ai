@@ -20,6 +20,7 @@ type Props = {
 const MESSAGES = {
   idle: "Nothing is sent yet. You can check it first.",
   saving: "Saving…",
+  saved: "Saved.",
   error:
     "We couldn't save it. Your words are still here, so please try again.",
 };
@@ -63,9 +64,10 @@ export function EvidenceBuilder(props: Props) {
       }),
     }).catch(() => null);
     if (!response?.ok) return setStatus("error");
-    // The review reads the saved draft, so it doesn't search Gmail again.
+    // Next keeps this page's state, so "saving" would still show on return.
+    setStatus("saved");
+    // Don't refresh as well: it can cancel the move to the review.
     router.push(`/cases/${caseId}`);
-    router.refresh();
   }
 
   return (
@@ -117,6 +119,14 @@ export function EvidenceBuilder(props: Props) {
           )}
           <p role="status" className="text-sm text-muted-foreground">
             {MESSAGES[status]}
+            {status === "saved" && (
+              <>
+                {" "}
+                <Link href={`/cases/${caseId}`} className="underline">
+                  Check your reply
+                </Link>
+              </>
+            )}
           </p>
         </div>
       </div>
