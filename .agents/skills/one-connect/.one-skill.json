@@ -1,0 +1,18 @@
+{
+  "skill": "connect",
+  "package": "@withone/connect",
+  "version": "1.1.0",
+  "source": "project",
+  "scope": "project",
+  "links": [
+    {
+      "path": ".claude/skills/one-connect",
+      "kind": "symlink",
+      "agents": [
+        "Claude Code"
+      ]
+    }
+  ],
+  "installedBy": "@withone/cli@2.20.0",
+  "installedAt": "2026-12-18T12:43:45.782Z"
+}
