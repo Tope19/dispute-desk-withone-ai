@@ -14,7 +14,7 @@ export function EvidenceSummary({ evidence }: { evidence: StripeEvidence }) {
     <dl className="flex flex-col gap-4">
       {fields.map(([field, value]) => (
         <div key={field}>
-          <dt className="text-sm opacity-70">{LABELS[field]}</dt>
+          <dt className="text-sm opacity-75">{LABELS[field]}</dt>
           <dd className="whitespace-pre-wrap wrap-anywhere">{value}</dd>
         </div>
       ))}
