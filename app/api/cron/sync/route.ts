@@ -16,11 +16,13 @@ function isCron(header: string | null, secret: string): boolean {
  * user's connection. Reads only; never saves or files.
  */
 export async function GET(request: Request) {
+  // Read the request first, or Next runs this at build time and keeps the reply.
+  const authorization = request.headers.get("authorization");
   const secret = env().CRON_SECRET;
   if (!secret) {
     return NextResponse.json({ error: "cron_not_set_up" }, { status: 503 });
   }
-  if (!isCron(request.headers.get("authorization"), secret)) {
+  if (!isCron(authorization, secret)) {
     return NextResponse.json({ error: "unauthorized" }, { status: 401 });
   }
   let synced = 0;
