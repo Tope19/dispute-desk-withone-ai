@@ -1,3 +1,4 @@
+import Link from "next/link";
 import { notFound, redirect } from "next/navigation";
 import { Suspense } from "react";
 import { CaseHeader } from "@/components/case-header";
@@ -76,6 +77,9 @@ async function EditCase({ params }: Pick<PageProps<"/cases/[id]/edit">, "params"
 export default function EditPage({ params }: PageProps<"/cases/[id]/edit">) {
   return (
     <main className="mx-auto flex w-full max-w-3xl flex-1 flex-col gap-8 p-6">
+      <Link href="/dashboard" className="self-start text-sm underline">
+        All disputes
+      </Link>
       <Suspense fallback={<p role="status">Opening the case…</p>}>
         <EditCase params={params} />
       </Suspense>
