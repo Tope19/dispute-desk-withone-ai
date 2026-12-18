@@ -32,7 +32,7 @@ export function buildStripeEvidence(
         .map((item) => `- ${item.excerpt}`)
         .sort();
       if (excerpts.length === 0) return [];
-      return `${EVIDENCE_FIELDS[field]} (email excerpts):\n${excerpts.join("\n")}`;
+      return `${EVIDENCE_FIELDS[field]} (from our emails):\n${excerpts.join("\n")}`;
     },
   );
   return {

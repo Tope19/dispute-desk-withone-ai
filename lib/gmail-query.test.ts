@@ -9,7 +9,8 @@ test("limits the search to one customer, 30 days each way, and keywords", () => 
   expect(buildGmailQuery("ada+shop@example.com", chargedAt)).toBe(
     "{from:ada+shop@example.com to:ada+shop@example.com} " +
       `after:${charged - 30 * day} before:${charged + 30 * day} ` +
-      "{receipt order shipped delivered tracking}",
+      '{order receipt payment shipped dispatched "in transit" "on the way" ' +
+      "delivery delivered tracking}",
   );
 });
 

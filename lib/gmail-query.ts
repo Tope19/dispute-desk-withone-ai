@@ -2,7 +2,19 @@ import { z } from "zod";
 
 const DAY = 24 * 60 * 60 * 1000;
 const WINDOW_DAYS = 30;
-const KEYWORDS = ["receipt", "order", "shipped", "delivered", "tracking"];
+/** The emails an order leaves behind, from confirmed to delivered. */
+const KEYWORDS = [
+  "order",
+  "receipt",
+  "payment",
+  "shipped",
+  "dispatched",
+  '"in transit"',
+  '"on the way"',
+  "delivery",
+  "delivered",
+  "tracking",
+];
 
 const seconds = (time: number) => Math.floor(time / 1000);
 
