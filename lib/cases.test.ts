@@ -94,10 +94,10 @@ test("lists open cases first, soonest deadline on top", async () => {
     evidence_details: { due_by },
   });
   replies.listDisputes = {
-    data: [due("later", 300), due("lost", 100, "lost"), due("soon", 200)],
+    data: [due("later", 300), due("lost", 100, "lost"), due("soon", 200), due("review", 400, "under_review")],
     has_more: false,
   };
   await syncCases(USER);
   const ids = (await listCases(USER)).map((item) => item.disputeId);
-  expect(ids).toEqual(["soon", "later", "lost"]);
+  expect(ids).toEqual(["soon", "later", "review", "lost"]);
 });

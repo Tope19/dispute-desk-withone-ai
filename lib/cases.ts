@@ -3,7 +3,7 @@ import { and, asc, desc, eq, inArray } from "drizzle-orm";
 import { z } from "zod";
 import { db } from "@/db";
 import { cases } from "@/db/schema";
-import { OPEN_STATUSES } from "./case-display";
+import { CLOSED_STATUSES, OPEN_STATUSES } from "./case-display";
 import { GrantRevokedError } from "./one-errors";
 import { currentUserId } from "./session";
 import { fetchCharge, fetchDisputes, type Dispute } from "./stripe";
@@ -62,13 +62,17 @@ export async function syncCases(userId: string): Promise<void> {
   );
 }
 
-/** Cases needing a response first, soonest deadline on top. */
+/** Cases needing a response first, closed ones last, then by deadline. */
 export function listCases(userId: string): Promise<Case[]> {
   return db()
     .select()
     .from(cases)
     .where(eq(cases.userId, userId))
-    .orderBy(desc(inArray(cases.status, OPEN_STATUSES)), asc(cases.dueBy));
+    .orderBy(
+      desc(inArray(cases.status, OPEN_STATUSES)),
+      inArray(cases.status, CLOSED_STATUSES),
+      asc(cases.dueBy),
+    );
 }
 
 /** Null when the case doesn't exist or belongs to someone else. */
