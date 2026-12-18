@@ -1,6 +1,7 @@
 import "server-only";
 import { createHmac, randomUUID, timingSafeEqual } from "node:crypto";
 import { cookies } from "next/headers";
+import { env } from "./env";
 
 /**
  * An anonymous signed-cookie session. One's hosted page establishes who the
@@ -17,9 +18,7 @@ export const sessionCookieOptions = {
 } as const;
 
 function sign(userId: string): string {
-  const secret = process.env.SESSION_SECRET;
-  if (!secret) throw new Error("SESSION_SECRET is not set");
-  return createHmac("sha256", secret).update(userId).digest("base64url");
+  return createHmac("sha256", env().SESSION_SECRET).update(userId).digest("base64url");
 }
 
 export function createSession(): string {
