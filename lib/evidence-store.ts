@@ -2,7 +2,8 @@ import "server-only";
 import { eq } from "drizzle-orm";
 import { db } from "@/db";
 import { cases, evidenceItems } from "@/db/schema";
-import type { Case } from "./cases";
+import { needsResponse } from "./case-display";
+import { listCases, type Case } from "./cases";
 import { evidenceFieldFor, involves, type Email, type EvidenceField } from "./evidence";
 import { readEmail, searchEmails } from "./gmail";
 import { buildGmailQuery } from "./gmail-query";
@@ -20,6 +21,24 @@ export async function suggestEvidence(item: Case): Promise<Suggestion[]> {
     ...email,
     field: evidenceFieldFor(email, customerEmail),
   }));
+}
+
+/**
+ * Searches ahead of the user for open cases, so the dashboard can say how many
+ * emails may help. Keeps the number and nothing else. A count of 0 is tried
+ * again, because an email may have arrived since.
+ */
+export async function countSuggestions(userId: string): Promise<void> {
+  const waiting = (await listCases(userId)).filter(
+    (item) => needsResponse(item.status) && !item.suggestionCount,
+  );
+  for (const item of waiting) {
+    const { length } = await suggestEvidence(item);
+    await db()
+      .update(cases)
+      .set({ suggestionCount: length })
+      .where(eq(cases.id, item.id));
+  }
 }
 
 export function listEvidence(caseId: string) {

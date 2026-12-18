@@ -49,6 +49,17 @@ export async function fetchDisputes(userId: string): Promise<Dispute[]> {
   }
 }
 
+export async function fetchDispute(
+  userId: string,
+  disputeId: string,
+): Promise<Dispute> {
+  return disputeSchema.parse(
+    await callOne(userId, "stripe", "retrieveDispute", {
+      pathParams: { dispute: disputeId },
+    }),
+  );
+}
+
 /** Follows charge to customer. The charge's own details win when present. */
 export async function fetchCharge(userId: string, chargeId: string) {
   const charge = chargeSchema.parse(

@@ -11,7 +11,8 @@
     "verify:grant": "tsx --conditions=react-server --env-file=.env.local scripts/verify-grant.ts",
     "test": "vitest run",
     "db:generate": "drizzle-kit generate",
-    "db:migrate": "node --env-file=.env.local node_modules/drizzle-kit/bin.cjs migrate"
+    "db:migrate": "node --env-file=.env.local node_modules/drizzle-kit/bin.cjs migrate",
+    "relay:owner": "tsx --conditions=react-server --env-file=.env.local scripts/relay-owner.ts"
   },
   "dependencies": {
     "@neon/config": "^1.16.0",

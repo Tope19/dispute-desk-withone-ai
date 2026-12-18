@@ -3,6 +3,13 @@
 const HOUR = 60 * 60 * 1000;
 const URGENT_HOURS = 72;
 export const OPEN_STATUSES = ["needs_response", "warning_needs_response"];
+export const CLOSED_STATUSES = [
+  "won",
+  "lost",
+  "warning_closed",
+  "charge_refunded",
+  "prevented",
+];
 
 export const needsResponse = (status: string) => OPEN_STATUSES.includes(status);
 

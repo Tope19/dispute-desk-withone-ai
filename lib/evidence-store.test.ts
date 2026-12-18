@@ -2,7 +2,12 @@ import { beforeEach, expect, test, vi } from "vitest";
 import { cases, users } from "@/db/schema";
 import { createTestDatabase } from "@/db/testing";
 import { getCase, type Case } from "./cases";
-import { listEvidence, saveEvidence, suggestEvidence } from "./evidence-store";
+import {
+  countSuggestions,
+  listEvidence,
+  saveEvidence,
+  suggestEvidence,
+} from "./evidence-store";
 
 const callOne = vi.hoisted(() => vi.fn());
 vi.mock("./one", () => ({ callOne }));
@@ -62,6 +67,15 @@ test("suggests emails without storing or selecting anything", async () => {
     snippet: "It's on the way",
   });
   expect(await listEvidence(item.id)).toEqual([]);
+});
+
+test("counts ahead of time, once, keeping only the number", async () => {
+  await countSuggestions(USER);
+  expect(await getCase(USER, item.id)).toEqual({ ...item, suggestionCount: 1 });
+  expect(await listEvidence(item.id)).toEqual([]);
+  const calls = callOne.mock.calls.length;
+  await countSuggestions(USER);
+  expect(callOne).toHaveBeenCalledTimes(calls);
 });
 
 test("never asks Gmail for a message body", async () => {

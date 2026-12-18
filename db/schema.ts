@@ -41,6 +41,8 @@ export const cases = pgTable(
     customerEmail: text("customer_email"),
     description: text("description"),
     chargedAt: timestamp("charged_at", { withTimezone: true }),
+    /** How many emails may help. Only the count: the emails stay in Gmail. */
+    suggestionCount: integer("suggestion_count"),
     /** The user's draft. Reaches Stripe only when they save or file it. */
     rebuttal: text("rebuttal"),
     /** Last saved to Stripe without submitting. */
