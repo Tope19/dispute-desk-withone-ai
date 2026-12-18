@@ -27,6 +27,23 @@ export const userStore = {
   },
 };
 
+export async function connectedUserIds(): Promise<string[]> {
+  const rows = await db()
+    .select({ id: users.id })
+    .from(users)
+    .where(isNotNull(users.oneReference));
+  return rows.map(({ id }) => id);
+}
+
+/** One person can have several sessions, all with the same reference. */
+export async function userIdsFor(reference: string): Promise<string[]> {
+  const rows = await db()
+    .select({ id: users.id })
+    .from(users)
+    .where(eq(users.oneReference, reference));
+  return rows.map(({ id }) => id);
+}
+
 /** For scripts: whoever connected most recently. */
 export async function latestUserId(): Promise<string | null> {
   const [user] = await db()

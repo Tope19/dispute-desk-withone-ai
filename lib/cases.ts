@@ -6,7 +6,12 @@ import { cases } from "@/db/schema";
 import { CLOSED_STATUSES, OPEN_STATUSES } from "./case-display";
 import { GrantRevokedError } from "./one-errors";
 import { currentUserId } from "./session";
-import { fetchCharge, fetchDisputes, type Dispute } from "./stripe";
+import {
+  fetchCharge,
+  fetchDispute,
+  fetchDisputes,
+  type Dispute,
+} from "./stripe";
 
 export type Case = typeof cases.$inferSelect;
 
@@ -60,6 +65,26 @@ export async function syncCases(userId: string): Promise<void> {
       saveCase(userId, dispute, byDispute.get(dispute.id)),
     ),
   );
+}
+
+/** Brings one case up to date with Stripe. Reads only; never files. */
+export async function syncCase(userId: string, disputeId: string) {
+  const [dispute, saved] = await Promise.all([
+    fetchDispute(userId, disputeId),
+    listCases(userId),
+  ]);
+  const existing = saved.find((item) => item.disputeId === disputeId);
+  await saveCase(userId, dispute, existing);
+}
+
+/** Changes when a case appears or changes status. Reads our database only. */
+export async function casesVersion(userId: string): Promise<string> {
+  const rows = await db()
+    .select({ id: cases.id, status: cases.status })
+    .from(cases)
+    .where(eq(cases.userId, userId))
+    .orderBy(asc(cases.id));
+  return rows.map(({ id, status }) => `${id}:${status}`).join();
 }
 
 /** Cases needing a response first, closed ones last, then by deadline. */

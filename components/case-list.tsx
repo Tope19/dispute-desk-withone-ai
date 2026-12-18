@@ -38,6 +38,9 @@ export function CaseList({ cases, now }: { cases: Case[]; now: Date }) {
             <p className="font-medium">{humanize(item.reason)}</p>
             <p className="truncate text-sm opacity-70">
               {item.customerName ?? item.customerEmail ?? "Unknown customer"}
+              {needsResponse(item.status) && item.suggestionCount
+                ? ` · ${item.suggestionCount} ${item.suggestionCount === 1 ? "email" : "emails"} may help`
+                : ""}
             </p>
           </div>
           <div className="shrink-0 text-right">
