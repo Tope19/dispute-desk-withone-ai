@@ -43,6 +43,9 @@ export const cases = pgTable(
     chargedAt: timestamp("charged_at", { withTimezone: true }),
     /** The user's draft. Reaches Stripe only when they save or file it. */
     rebuttal: text("rebuttal"),
+    /** Last saved to Stripe without submitting. */
+    savedAt: timestamp("saved_at", { withTimezone: true }),
+    filedAt: timestamp("filed_at", { withTimezone: true }),
     dueBy: timestamp("due_by", { withTimezone: true }),
     createdAt,
   },

@@ -1,9 +1,11 @@
 import "server-only";
 import { and, asc, desc, eq, inArray } from "drizzle-orm";
+import { z } from "zod";
 import { db } from "@/db";
 import { cases } from "@/db/schema";
 import { OPEN_STATUSES } from "./case-display";
 import { GrantRevokedError } from "./one-errors";
+import { currentUserId } from "./session";
 import { fetchCharge, fetchDisputes, type Dispute } from "./stripe";
 
 export type Case = typeof cases.$inferSelect;
@@ -76,4 +78,13 @@ export async function getCase(userId: string, id: string): Promise<Case | null> 
     .from(cases)
     .where(and(eq(cases.id, id), eq(cases.userId, userId)));
   return item ?? null;
+}
+
+/** The signed-in user's case for a page's `[id]`, or null. */
+export async function findCase(
+  params: Promise<{ id: string }>,
+): Promise<Case | null> {
+  const userId = await currentUserId();
+  const id = z.uuid().safeParse((await params).id);
+  return userId && id.success ? getCase(userId, id.data) : null;
 }

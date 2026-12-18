@@ -1,106 +1,55 @@
 import Link from "next/link";
-import { notFound } from "next/navigation";
+import { notFound, redirect } from "next/navigation";
 import { Suspense } from "react";
-import { z } from "zod";
-import { ConnectApps } from "@/components/connect-apps";
-import { EvidenceBuilder } from "@/components/evidence-builder";
-import {
-  deadline,
-  formatMoney,
-  humanize,
-  needsResponse,
-} from "@/lib/case-display";
-import { getCase, type Case } from "@/lib/cases";
-import { listEvidence, suggestEvidence } from "@/lib/evidence-store";
-import { problemOf } from "@/lib/one-errors";
-import { currentUserId } from "@/lib/session";
+import { CaseHeader } from "@/components/case-header";
+import { EvidenceSummary } from "@/components/evidence-summary";
+import { SignOff } from "@/components/sign-off";
+import { humanize, needsResponse } from "@/lib/case-display";
+import { findCase, type Case } from "@/lib/cases";
+import { confirmToken } from "@/lib/confirm-token";
+import { evidenceFor } from "@/lib/sign-off";
+import { stripeDisputeUrl } from "@/lib/stripe";
 
-const NOTICES = {
-  blocked:
-    "Your One grant doesn't let Dispute Desk search Gmail, so there are no suggestions. You can still write a response.",
-  failed:
-    "We couldn't reach Gmail, so there are no suggestions. Reload to try again.",
-};
-
-async function Evidence({ item }: { item: Case }) {
-  const [result, saved] = await Promise.all([
-    suggestEvidence(item).then(
-      (suggestions) => ({ suggestions, problem: null }),
-      (error: unknown) => ({ suggestions: [], problem: problemOf(error) }),
-    ),
-    listEvidence(item.id),
-  ]);
-  if (result.problem === "revoked") {
-    return (
-      <section className="flex flex-col items-start gap-4">
-        <p>Dispute Desk can&apos;t reach your Gmail. Reconnect to continue.</p>
-        <ConnectApps connected={false} />
-      </section>
-    );
-  }
-  // Without the emails on screen, saving would drop the earlier selection.
-  if (result.problem && saved.length > 0) {
-    return <p role="status">{NOTICES[result.problem]} Your draft is safe.</p>;
-  }
+/** The saved draft, exactly as Stripe would get it. Never searches Gmail. */
+async function Review({ item }: { item: Case }) {
+  const evidence = await evidenceFor(item);
   return (
     <>
-      {result.problem && <p role="status">{NOTICES[result.problem]}</p>}
-      {!item.customerEmail && (
-        <p role="status">
-          Stripe has no email for this customer, so we can&apos;t search Gmail.
-        </p>
-      )}
-      <EvidenceBuilder
+      <section className="flex flex-col gap-4">
+        <div className="flex items-baseline justify-between gap-4">
+          <h2 className="text-lg font-semibold">What Stripe will get</h2>
+          <Link href={`/cases/${item.id}/edit`} className="text-sm underline">
+            Edit draft
+          </Link>
+        </div>
+        <EvidenceSummary evidence={evidence} />
+      </section>
+      <SignOff
         caseId={item.id}
-        suggestions={result.suggestions}
-        savedIds={saved.map(({ gmailMessageId }) => gmailMessageId)}
-        savedRebuttal={item.rebuttal}
-        details={{
-          reason: item.reason,
-          amount: formatMoney(item.amount, item.currency),
-          customerName: item.customerName,
-          chargedOn:
-            item.chargedAt?.toLocaleDateString("en-US", {
-              dateStyle: "long",
-              timeZone: "UTC",
-            }) ?? null,
-          description: item.description,
-        }}
+        token={confirmToken(item.id, evidence)}
+        savedToStripe={item.savedAt !== null}
+        stripeUrl={stripeDisputeUrl(item.disputeId)}
       />
     </>
   );
 }
 
 async function CaseDetails({ params }: Pick<PageProps<"/cases/[id]">, "params">) {
-  const userId = await currentUserId();
-  const id = z.uuid().safeParse((await params).id);
-  const item = userId && id.success ? await getCase(userId, id.data) : null;
+  const item = await findCase(params);
   if (!item) notFound();
-
   const open = needsResponse(item.status);
+  if (open && item.rebuttal === null) redirect(`/cases/${item.id}/edit`);
   return (
     <>
-      <header>
-        <h1 className="text-2xl font-semibold tracking-tight">
-          {humanize(item.reason)}, {formatMoney(item.amount, item.currency)}
-        </h1>
-        <p>
-          {item.customerName ?? item.customerEmail ?? "Unknown customer"}
-          {item.description && ` · ${item.description}`}
-        </p>
-        {open && item.dueBy && (
-          <p className="font-medium">
-            {deadline(item.dueBy, new Date()).label} to respond
-          </p>
-        )}
-      </header>
+      <CaseHeader item={item} />
       {open ? (
-        <Suspense fallback={<p role="status">Searching Gmail for this customer…</p>}>
-          <Evidence item={item} />
-        </Suspense>
+        <Review item={item} />
       ) : (
-        <p>
-          This dispute is closed to new evidence. Status: {humanize(item.status)}.
+        <p role="status">
+          {item.filedAt
+            ? "Your evidence is filed, and the email excerpts are deleted."
+            : "This dispute is closed to new evidence."}{" "}
+          Status: {humanize(item.status)}.
         </p>
       )}
     </>
