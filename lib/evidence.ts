@@ -1,9 +1,9 @@
 /** Pure: which kind of Stripe evidence an email is. */
 
 export const EVIDENCE_FIELDS = {
-  customer_communication: "Customer communication",
-  receipt: "Receipt",
-  shipping_documentation: "Shipping documentation",
+  customer_communication: "Message with the customer",
+  receipt: "Order or receipt",
+  shipping_documentation: "Delivery",
 } as const;
 
 export type EvidenceField = keyof typeof EVIDENCE_FIELDS;
@@ -19,7 +19,9 @@ export type Email = {
   snippet: string;
 };
 
-const SHIPPING = /\b(shipped|shipping|dispatched|delivered|delivery|tracking)\b/i;
+const SHIPPING =
+  /\b(shipped|shipping|dispatched|in transit|on (?:the|its) way|delivered|delivery|tracking)\b/i;
+const CONFIRMED = /\b(confirmed|confirmation|receipt|invoice|payment|paid)\b/i;
 const RECEIPT = /\b(receipt|invoice|order|payment|paid)\b/i;
 
 /** The address in a header such as `Ada <ada@example.com>`. */
@@ -42,6 +44,10 @@ export function evidenceFieldFor(
   // The customer's own words matter more than what they mention.
   if (address(email.from) === customerEmail.toLowerCase()) {
     return "customer_communication";
+  }
+  // "Order confirmed" often goes on to say when it will be delivered.
+  if (CONFIRMED.test(email.subject) && !SHIPPING.test(email.subject)) {
+    return "receipt";
   }
   const text = `${email.subject} ${email.snippet}`;
   if (SHIPPING.test(text)) return "shipping_documentation";

@@ -21,11 +21,19 @@ export const APP_NAMES: Record<App, string> = {
   gmail: "Gmail",
 };
 
-/** "listDisputes" becomes "List disputes". */
-export function actionLabel(action: string): string {
-  const words = action.replace(/([A-Z])/g, " $1").toLowerCase();
-  return words.charAt(0).toUpperCase() + words.slice(1);
-}
+const ACTION_LABELS: Record<string, string> = {
+  listConnections: "Check what you allow",
+  listDisputes: "See your cases",
+  retrieveDispute: "Open a case",
+  retrieveCharge: "See the payment",
+  retrieveCustomer: "See the customer",
+  updateDispute: "Add your proof to a case",
+  listMessages: "Search your emails",
+  getMessage: "Read an email",
+  sendEmail: "Send an email",
+};
+
+export const actionLabel = (action: string) => ACTION_LABELS[action] ?? action;
 
 function allows({ access }: Connection, route: ActionRoute): boolean {
   if (access.policy === "full") return true;

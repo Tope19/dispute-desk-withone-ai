@@ -20,11 +20,26 @@ export async function logActivity(entry: Entry): Promise<void> {
 
 export type Activity = typeof activityLog.$inferSelect;
 
-export function recentActivity(userId: string, limit = 12): Promise<Activity[]> {
+export function recentActivity(userId: string, limit = 60): Promise<Activity[]> {
   return db()
     .select()
     .from(activityLog)
     .where(eq(activityLog.userId, userId))
     .orderBy(desc(activityLog.createdAt))
     .limit(limit);
+}
+
+export type ActivityGroup = { latest: Activity; count: number };
+
+/** Folds repeats of a call into its latest. Blocked and failed stay separate. */
+export function groupActivity(entries: Activity[]): ActivityGroup[] {
+  const groups = new Map<string, ActivityGroup>();
+  for (const entry of entries) {
+    const key =
+      entry.outcome === "ok" ? `${entry.app}:${entry.action}` : entry.id;
+    const group = groups.get(key);
+    if (group) group.count += 1;
+    else groups.set(key, { latest: entry, count: 1 });
+  }
+  return [...groups.values()];
 }

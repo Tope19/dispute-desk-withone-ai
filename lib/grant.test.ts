@@ -12,9 +12,9 @@ const allowed = (connections: Parameters<typeof describeGrant>[0]) =>
 test("shows which requested actions a custom grant leaves out", () => {
   const actions = [{ actionId: ACTIONS.stripe.listDisputes.actionId }];
   const access = { policy: "actions" as const, actions };
-  expect(allowed([{ platform: "stripe", access }])).toEqual(["List disputes"]);
+  expect(allowed([{ platform: "stripe", access }])).toEqual(["See your cases"]);
   expect(stripe([{ platform: "stripe", access }]).actions).toContainEqual({
-    label: "Update dispute",
+    label: "Add your proof to a case",
     allowed: false,
   });
 });
@@ -26,7 +26,7 @@ test("a read-only level allows reads, not the update", () => {
     access: ["read"],
   };
   expect(allowed([{ platform: "stripe", access }])).toHaveLength(4);
-  expect(allowed([{ platform: "stripe", access }])).not.toContain("Update dispute");
+  expect(allowed([{ platform: "stripe", access }])).not.toContain("Add your proof to a case");
 });
 
 test("an app missing from the grant allows nothing", () => {

@@ -19,8 +19,8 @@ test("groups excerpts under headings in the free-text field", () => {
     product_description: "Order #1042",
     uncategorized_text:
       "The order arrived.\n\n" +
-      "Customer communication (email excerpts):\n- Got it, thanks!\n\n" +
-      "Shipping documentation (email excerpts):\n- Tracking: 1Z",
+      "Message with the customer (from our emails):\n- Got it, thanks!\n\n" +
+      "Delivery (from our emails):\n- Tracking: 1Z",
   });
 });
 

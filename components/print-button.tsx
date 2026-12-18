@@ -1,13 +1,11 @@
 "use client";
 
+import { Button } from "@/components/ui/button";
+
 export function PrintButton() {
   return (
-    <button
-      type="button"
-      className="rounded-lg bg-foreground px-4 py-2 font-medium text-background"
-      onClick={() => window.print()}
-    >
+    <Button type="button" onClick={() => window.print()}>
       Print or save as PDF
-    </button>
+    </Button>
   );
 }

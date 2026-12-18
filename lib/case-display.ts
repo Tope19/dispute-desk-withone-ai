@@ -19,12 +19,53 @@ export function humanize(value: string): string {
   return words.charAt(0).toUpperCase() + words.slice(1);
 }
 
+/** Stripe's dispute reasons, as the customer would put them. */
+const CLAIMS: Record<string, string> = {
+  product_not_received: "says it never arrived",
+  product_unacceptable: "says it was faulty or wrong",
+  fraudulent: "says they didn't make this payment",
+  unrecognized: "doesn't recognize this payment",
+  subscription_canceled: "says they canceled",
+  duplicate: "says they paid twice",
+  credit_not_processed: "says you owe them a refund",
+};
+
+/** One plain sentence: "Ada says it never arrived". */
+export function claimOf(item: {
+  reason: string;
+  customerName: string | null;
+  customerEmail: string | null;
+}): string {
+  const customer = item.customerName ?? item.customerEmail ?? "A customer";
+  return `${customer} ${CLAIMS[item.reason] ?? "wants their money back"}`;
+}
+
+const STATUSES: Record<string, string> = {
+  needs_response: "Needs your reply",
+  under_review: "Bank is deciding",
+  won: "You won",
+  lost: "You lost",
+};
+
+export const statusLabel = (status: string) =>
+  STATUSES[status] ?? humanize(status);
+
 /** Stripe amounts are in the smallest unit: cents for USD, yen for JPY. */
 export function formatMoney(amount: number, currency: string): string {
-  const format = new Intl.NumberFormat("en-US", { style: "currency", currency });
+  const format = new Intl.NumberFormat("en-US", {
+    style: "currency",
+    currency,
+  });
   const digits = format.resolvedOptions().maximumFractionDigits ?? 2;
   return format.format(amount / 10 ** digits);
 }
+
+export const formatDay = (date: Date) =>
+  date.toLocaleDateString("en-US", {
+    month: "long",
+    day: "numeric",
+    timeZone: "UTC",
+  });
 
 export function deadline(dueBy: Date, now: Date) {
   const hours = Math.floor((dueBy.getTime() - now.getTime()) / HOUR);
@@ -38,12 +79,35 @@ export function deadline(dueBy: Date, now: Date) {
 
 type Outcome = { status: string; amount: number; currency: string };
 
-/** Won amounts, one total per currency. */
-export function recovered(items: Outcome[]): string[] {
-  const totals = new Map<string, number>();
-  for (const { status, amount, currency } of items) {
-    if (status !== "won") continue;
-    totals.set(currency, (totals.get(currency) ?? 0) + amount);
-  }
-  return [...totals].map(([currency, total]) => formatMoney(total, currency));
+export type Stage = "answer" | "bank" | "won" | "lost" | "closed";
+
+/** Where a case is, from the merchant's side. */
+export function stageOf(status: string): Stage {
+  if (needsResponse(status)) return "answer";
+  if (status === "won") return "won";
+  if (status === "lost" || status === "charge_refunded") return "lost";
+  return CLOSED_STATUSES.includes(status) ? "closed" : "bank";
+}
+
+export type Money = {
+  currency: string;
+  total: number;
+  stages: { stage: Stage; amount: number; count: number }[];
+};
+
+/** Disputed money by stage, one entry per currency. */
+export function moneyByStage(items: Outcome[]): Money[] {
+  const order: Stage[] = ["answer", "bank", "won", "lost"];
+  const currencies = [...new Set(items.map(({ currency }) => currency))];
+  return currencies.map((currency) => {
+    const stages = order.map((stage) => {
+      const matches = items.filter(
+        (item) => item.currency === currency && stageOf(item.status) === stage,
+      );
+      const amount = matches.reduce((sum, item) => sum + item.amount, 0);
+      return { stage, amount, count: matches.length };
+    });
+    const total = stages.reduce((sum, { amount }) => sum + amount, 0);
+    return { currency, total, stages };
+  });
 }

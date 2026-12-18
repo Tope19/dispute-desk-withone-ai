@@ -3,7 +3,8 @@
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useState } from "react";
-import { EVIDENCE_FIELDS } from "@/lib/evidence";
+import { Button } from "@/components/ui/button";
+import { EmailChoices } from "@/components/email-choices";
 import type { Suggestion } from "@/lib/evidence-store";
 import { draftRebuttal, type RebuttalInput } from "@/lib/rebuttal";
 
@@ -16,16 +17,11 @@ type Props = {
   details: Omit<RebuttalInput, "fields">;
 };
 
-const formatDate = (iso: string) =>
-  new Date(iso).toLocaleDateString("en-US", {
-    dateStyle: "medium",
-    timeZone: "UTC",
-  });
-
 const MESSAGES = {
-  idle: "Saving keeps your draft here. Nothing goes to Stripe.",
+  idle: "Nothing is sent yet. You can check it first.",
   saving: "Saving…",
-  error: "We couldn't save your draft. Your changes are still here, so try again.",
+  error:
+    "We couldn't save it. Your words are still here, so please try again.",
 };
 
 export function EvidenceBuilder(props: Props) {
@@ -73,84 +69,56 @@ export function EvidenceBuilder(props: Props) {
   }
 
   return (
-    <div className="flex flex-col gap-8">
-      <fieldset className="flex flex-col gap-3">
-        <legend className="text-lg font-semibold">Emails</legend>
-        <p className="text-sm">Only what you tick leaves your inbox.</p>
-        {suggestions.length === 0 && (
-          <p>No emails with this customer mention the order.</p>
-        )}
-        {suggestions.map((email) => (
-          <label
-            key={email.id}
-            className="flex cursor-pointer gap-3 rounded-lg border border-foreground/15 p-4 has-checked:border-foreground"
-          >
-            <input
-              type="checkbox"
-              className="mt-1 size-4 shrink-0"
-              checked={ticked.has(email.id)}
-              onChange={() => toggle(email.id)}
-            />
-            <span className="flex min-w-0 flex-col gap-1">
-              <span className="text-sm opacity-70">
-                {EVIDENCE_FIELDS[email.field]} · {formatDate(email.date)}
-              </span>
-              <span className="font-medium">{email.subject || "No subject"}</span>
-              <span className="truncate text-sm">{email.from}</span>
-              <span className="text-sm wrap-anywhere opacity-80">
-                {email.snippet}
-              </span>
-            </span>
-          </label>
-        ))}
-      </fieldset>
+    <div className="grid items-start gap-10 lg:grid-cols-2">
+      <EmailChoices emails={suggestions} ticked={ticked} onToggle={toggle} />
 
-      <div className="flex flex-col gap-2">
-        <label htmlFor="rebuttal" className="text-lg font-semibold">
-          Your response
-        </label>
-        <textarea
-          id="rebuttal"
-          rows={9}
-          maxLength={5000}
-          className="rounded-lg border border-foreground/30 p-3"
-          value={rebuttal}
-          onChange={(event) => {
-            setEdited(event.target.value);
-            setStatus("idle");
-          }}
-        />
-        {edited !== null && edited !== draft && (
-          <button
-            type="button"
-            className="self-start text-sm underline"
-            onClick={() => {
-              setEdited(null);
+      <div className="flex flex-col gap-5 lg:sticky lg:top-6">
+        <div className="flex flex-col gap-2">
+          <label htmlFor="rebuttal" className="text-lg font-semibold">
+            Your reply
+          </label>
+          <textarea
+            id="rebuttal"
+            rows={12}
+            maxLength={5000}
+            className="rounded-lg border border-input bg-card p-4 leading-relaxed"
+            value={rebuttal}
+            onChange={(event) => {
+              setEdited(event.target.value);
               setStatus("idle");
             }}
-          >
-            Use the suggested draft
-          </button>
-        )}
-      </div>
+          />
+          {edited !== null && edited !== draft && (
+            <button
+              type="button"
+              className="self-start text-sm underline"
+              onClick={() => {
+                setEdited(null);
+                setStatus("idle");
+              }}
+            >
+              Use our suggested reply
+            </button>
+          )}
+        </div>
 
-      <div className="flex flex-wrap items-center gap-4">
-        <button
-          type="button"
-          onClick={save}
-          disabled={status === "saving" || !rebuttal.trim()}
-          className="rounded-lg bg-foreground px-4 py-2 font-medium text-background disabled:opacity-60"
-        >
-          Save and review
-        </button>
-        {savedRebuttal !== null && (
-          <Link href={`/cases/${caseId}`} className="text-sm underline">
-            Cancel
-          </Link>
-        )}
-        <p role="status" className="text-sm">
-          {MESSAGES[status]}
-        </p>
+        <div className="flex flex-wrap items-center gap-4">
+          <Button
+            size="lg"
+            onClick={save}
+            disabled={status === "saving" || !rebuttal.trim()}
+          >
+            Save and check
+          </Button>
+          {savedRebuttal !== null && (
+            <Link href={`/cases/${caseId}`} className="text-sm underline">
+              Cancel
+            </Link>
+          )}
+          <p role="status" className="text-sm text-muted-foreground">
+            {MESSAGES[status]}
+          </p>
+        </div>
       </div>
     </div>
   );
