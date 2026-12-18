@@ -1,6 +1,6 @@
 # Dispute Desk: One take-home plan
 
-**Due:** end of day Monday, 21 December 2026 (aim to send by Monday 2pm Lagos time)
+**Pace:** ship as soon as it works end to end. The steps are ordered by dependency, not by day.
 **Deliverables:** repo link, live link and a 2–3 minute video, and a README
 **One-liner:** *When a customer disputes a charge, Dispute Desk builds your evidence from your own inbox. Only the emails you pick leave it, and nothing goes to Stripe until you sign off.*
 
@@ -29,12 +29,12 @@ One is the trust layer between AI agents and a person's apps: connect once, deci
 
 ### 0.5 Candidates, ranked
 
-| Idea | User impact | Value to One as a showcase | Feasibility by Monday | Verdict |
+| Idea | User impact | Value to One as a showcase | Feasibility | Verdict |
 |---|---|---|---|---|
 | **Dispute Desk** | **High**: real money and hard deadlines | **High**: reads Gmail narrowly, makes a final write to Stripe, event-driven both ways | High (Stripe test mode can create and resolve disputes) | **Build** |
 | Invoice chaser (One's example) | High | High | High | Strong but not original |
 | Ship Notes (Vercel deploy → changelog → Slack) | Medium | Medium: the trust story is thin | High | Backup |
-| Away Mode (time-boxed access while on leave) | Medium | High: novel trust idea | Low: depends on an app revoking its own access | Mention under "next week" |
+| Away Mode (time-boxed access while on leave) | Medium | High: novel trust idea | Low: depends on an app revoking its own access | Mention under "With more time" |
 | Lead instant-reply (form → CRM → draft) | Medium | Medium | Medium | Crowded space |
 
 ### 0.6 What success looks like
@@ -113,31 +113,22 @@ one.connect.ts
 
 ---
 
-## 3. Schedule
+## 3. Build order
 
-### Friday, 18 Dec (today): test build to remove unknowns, about 4 hours
-1. Sign up at app.withone.ai. Connect your **Stripe test-mode** account and Gmail in One.
-2. `npx create-next-app dispute-desk --ts --tailwind --app`, init the repo (public on GitHub), and add `CLAUDE.md` + `PLAN.md`.
-3. Run the Connect skill (prompt A). You type `ONE_CLIENT_SECRET` and `ONE_CONNECT_KEY` into `.env.local` yourself, **never into the chat**.
-4. Prove One's "done when" checks: the button connects; `listConnections` returns Stripe + Gmail; a call inside the grant returns ok; one outside returns `blockedByGrant`.
-5. **Check that the actions exist in One:** Stripe list/retrieve dispute, retrieve charge and customer, update dispute; Gmail search and get message. Use the CLI or skill to find the action IDs. If "update dispute" isn't available, drop filing and make "download the evidence pack + open in Stripe" the final step.
-6. **Relay check (biggest unknown):** can a *Connect end user's* Stripe connection be a Relay source, or only your own? Try `charge.dispute.created` with a `url` action.
-   - If it works: build it Sunday.
-   - If not: demo it on your own connection, add a "Sync" button + Vercel Cron polling as the fallback for end users, and be honest in the README.
-   - If you're stuck, email Paul today.
-7. **Make test disputes:** in Stripe test mode, a payment with card `4000 0000 0000 0259` creates a dispute. Use a customer email you control (`you+buyer@gmail.com`). Then send yourself 2–3 realistic emails from that address: an order confirmation, a "shipped, here's tracking" and a "got it, thanks!". These are your evidence.
-8. Check in Stripe's testing docs which magic text makes a test dispute **win** or **lose** when submitted. Use the win case in the video.
+Each step ends in something that works and is merged. Start the next one straight away.
 
-### Saturday, 19 Dec: core product
-- `lib/one.ts` wrapper → cases list → evidence builder (Gmail search, ticking, mapping) → rebuttal templates → save/file → graceful degradation → trust panel → "Test the fence" → revoked state → unit tests.
+1. **Connect (done).** The button connects, and `scripts/verify-grant.ts` passes: Stripe and Gmail are listed, calls inside the grant work, and a Gmail send returns `blockedByGrant`. All the actions we need exist in One, including "Update a Dispute".
+2. **Relay check (done).** A relay needs an ordinary One key, so a Connect end user's Stripe connection can't be a source: the app's connect credential gets a `403`. It works on our own connection. Build the Relay receiver for our own account, and polling (a "Sync now" button plus Vercel Cron) for everyone else. Say so in the README.
+3. **Foundations:** `callOne` logging and typed errors, Drizzle schema, tests, CI (prompt B).
+4. **Core product:** cases, evidence builder, sign-off and degradation, trust panel (prompts C to F).
+5. **Deploy early**, as soon as the core flow works: Vercel, env vars, and the production redirect URI registered exactly. Relay needs a public URL.
+6. **Events:** Relay receiver and polling (prompt I).
+7. **Landing page and design pass** (prompts G and H).
+8. **Hardening, then package:** prompt J, the full flow in production in a fresh browser profile, README, video, then clone fresh and follow the README. Send.
 
-### Sunday, 20 Dec: events, landing page, deploy
-- Relay receiver for created/closed events (or the cron fallback) → live case appears → Won/Lost + Recovered total.
-- Landing page with the taste skill (prompt G) and the dashboard design pass (prompt H).
-- Deploy to Vercel. Register the **production redirect URI** exactly (character for character, https). Set env vars. Run the whole flow end to end on production in a fresh browser profile.
+**Test data, before the evidence builder:** in Stripe test mode, a payment with card `4000 0000 0000 0259` creates a dispute. Use a customer email you control (`you+buyer@gmail.com`), and send yourself an order confirmation, a "shipped, here's tracking" and a "got it, thanks!" from it. Look up Stripe's test evidence text that makes a dispute win or lose, and use the win in the video.
 
-### Monday, 21 Dec: package and send
-- CI green → README → record the video → clone fresh and follow your own README → send by early afternoon.
+**If time runs short, cut in this order:** Slack alerts, LLM rebuttal drafts, the Cron route (keep "Sync now"). Never cut the sign-off, graceful degradation or the trust panel.
 
 ---
 
@@ -187,7 +178,7 @@ Run them one at a time and commit after each one works.
 6. **How success would be measured**, and how I'd validate with merchants
 7. **Run it locally**: env vars, Stripe test dispute card, seeding evidence emails, redirect URI
 8. **Engineering notes**: tests, CI, typed errors, zod, idempotent webhooks
-9. **With another week:**
+9. **With more time:**
    - **Away Mode** as a second use case: time-boxed access that ends itself.
    - Upload attachments (receipts, PDFs) as Stripe file evidence.
    - An agent mode via `getMcpToken` (15-minute token, one user's grant), with filing still gated by approval.
