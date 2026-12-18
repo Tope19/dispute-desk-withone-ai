@@ -1,10 +1,11 @@
 import { Suspense } from "react";
 import { CaseList } from "@/components/case-list";
+import { LiveCases } from "@/components/live-cases";
 import { Reconnect } from "@/components/reconnect";
 import { TrustPanel } from "@/components/trust-panel";
 import { recentActivity } from "@/lib/activity";
 import { recovered } from "@/lib/case-display";
-import { listCases, syncCases } from "@/lib/cases";
+import { casesVersion, listCases, syncCases } from "@/lib/cases";
 import { describeGrant } from "@/lib/grant";
 import { isConnected, listConnections } from "@/lib/one";
 import { problemOf } from "@/lib/one-errors";
@@ -48,6 +49,7 @@ async function Cases() {
         </p>
       </section>
       {problem && <p role="status">{NOTICES[problem]}</p>}
+      <LiveCases version={await casesVersion(userId)} />
       <CaseList cases={cases} now={new Date()} />
       <Suspense fallback={<p role="status">Reading your access from One…</p>}>
         <Trust userId={userId} />
