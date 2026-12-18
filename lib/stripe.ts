@@ -1,6 +1,7 @@
 import "server-only";
 import { z } from "zod";
 import { callOne } from "./one";
+import type { StripeEvidence } from "./stripe-evidence";
 
 /** Reads from Stripe through One, keeping only the fields we use. */
 
@@ -76,3 +77,37 @@ export async function fetchCharge(userId: string, chargeId: string) {
     customerEmail: customerEmail ?? customer.email ?? null,
   };
 }
+
+const statusSchema = z.object({ status: z.string() });
+
+export async function fetchDisputeStatus(
+  userId: string,
+  disputeId: string,
+): Promise<string> {
+  const reply = await callOne(userId, "stripe", "retrieveDispute", {
+    pathParams: { dispute: disputeId },
+  });
+  return statusSchema.parse(reply).status;
+}
+
+/**
+ * Writes evidence and returns the dispute's new status. `submit` is required
+ * because Stripe files for good when it is left out.
+ */
+export async function updateDispute(
+  userId: string,
+  disputeId: string,
+  evidence: StripeEvidence,
+  submit: boolean,
+): Promise<string> {
+  const reply = await callOne(userId, "stripe", "updateDispute", {
+    pathParams: { dispute: disputeId },
+    body: { evidence, submit },
+    encoding: "form",
+  });
+  return statusSchema.parse(reply).status;
+}
+
+/** We only ever connect test-mode accounts. */
+export const stripeDisputeUrl = (disputeId: string) =>
+  `https://dashboard.stripe.com/test/disputes/${disputeId}`;

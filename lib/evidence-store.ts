@@ -61,5 +61,9 @@ export async function saveEvidence(
       })),
     );
   }
-  await db().update(cases).set({ rebuttal }).where(eq(cases.id, item.id));
+  // Stripe's copy, if there is one, no longer matches.
+  await db()
+    .update(cases)
+    .set({ rebuttal, savedAt: null })
+    .where(eq(cases.id, item.id));
 }
