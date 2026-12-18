@@ -49,6 +49,7 @@ beforeEach(async () => {
       currency: "usd",
       reason: "product_not_received",
       evidence_details: { due_by: 1_798_329_599 },
+      livemode: false,
     };
     switch (action) {
       case "retrieveDispute":

@@ -133,6 +133,7 @@ export function CaseList({ cases, now }: Props) {
           </h2>
           <p className="mt-1 text-muted-foreground">
             If a customer asks their bank for money back, you will see it here.
+            This demo only shows test payments.
           </p>
         </div>
       )}
