@@ -19,9 +19,43 @@ export function humanize(value: string): string {
   return words.charAt(0).toUpperCase() + words.slice(1);
 }
 
+/** Stripe's dispute reasons, as the customer would put them. */
+const CLAIMS: Record<string, string> = {
+  product_not_received: "says it never arrived",
+  product_unacceptable: "says it was faulty or wrong",
+  fraudulent: "says they didn't make this payment",
+  unrecognized: "doesn't recognize this payment",
+  subscription_canceled: "says they canceled",
+  duplicate: "says they paid twice",
+  credit_not_processed: "says you owe them a refund",
+};
+
+/** One plain sentence: "Ada says it never arrived". */
+export function claimOf(item: {
+  reason: string;
+  customerName: string | null;
+  customerEmail: string | null;
+}): string {
+  const customer = item.customerName ?? item.customerEmail ?? "A customer";
+  return `${customer} ${CLAIMS[item.reason] ?? "wants their money back"}`;
+}
+
+const STATUSES: Record<string, string> = {
+  needs_response: "Needs your reply",
+  under_review: "Bank is deciding",
+  won: "You won",
+  lost: "You lost",
+};
+
+export const statusLabel = (status: string) =>
+  STATUSES[status] ?? humanize(status);
+
 /** Stripe amounts are in the smallest unit: cents for USD, yen for JPY. */
 export function formatMoney(amount: number, currency: string): string {
-  const format = new Intl.NumberFormat("en-US", { style: "currency", currency });
+  const format = new Intl.NumberFormat("en-US", {
+    style: "currency",
+    currency,
+  });
   const digits = format.resolvedOptions().maximumFractionDigits ?? 2;
   return format.format(amount / 10 ** digits);
 }

@@ -8,35 +8,42 @@ import { evidenceFieldFor, type Email } from "@/lib/evidence";
 import { draftRebuttal } from "@/lib/rebuttal";
 import { buildStripeEvidence } from "@/lib/stripe-evidence";
 
-const SHOP = "Fernway Lighting <orders@fernway.example>";
-const CUSTOMER = "Priya Raman <priya.raman@mail.example>";
-const CUSTOMER_EMAIL = "priya.raman@mail.example";
+const SHOP = "Maya <hello@mayabags.example>";
+const CUSTOMER = "Daniel Reyes <daniel@mail.example>";
+const CUSTOMER_EMAIL = "daniel@mail.example";
 
 const SAMPLE: Email[] = [
+  {
+    id: "confirmed",
+    from: SHOP,
+    to: CUSTOMER,
+    subject: "Order confirmed",
+    date: "2026-11-02T10:04:00Z",
+    snippet: "Thank you! We received your payment of $120.00.",
+  },
+  {
+    id: "transit",
+    from: SHOP,
+    to: CUSTOMER,
+    subject: "Your order is on the way",
+    date: "2026-11-04T08:30:00Z",
+    snippet: "The courier has picked up your brown leather bag.",
+  },
   {
     id: "delivered",
     from: SHOP,
     to: CUSTOMER,
-    subject: "Order #2208 was delivered",
+    subject: "Your order was delivered",
     date: "2026-11-06T14:12:00Z",
-    snippet:
-      "Your walnut desk lamp was delivered and signed for at the front door.",
-  },
-  {
-    id: "thanks",
-    from: CUSTOMER,
-    to: SHOP,
-    subject: "Re: Order #2208 was delivered",
-    date: "2026-11-07T09:31:00Z",
-    snippet: "Got it, thank you! It looks great on my desk.",
+    snippet: "Signed for by D. Reyes at 2:12 PM.",
   },
   {
     id: "personal",
     from: CUSTOMER,
     to: SHOP,
-    subject: "Holiday address",
-    date: "2026-11-19T17:45:00Z",
-    snippet: "For my next order, please send it to my mother's house instead.",
+    subject: "Another order?",
+    date: "2026-11-12T17:45:00Z",
+    snippet: "Do you have it in red? It is for my mom's birthday.",
   },
 ];
 const EMAILS = SAMPLE.map((email) => ({
@@ -45,8 +52,8 @@ const EMAILS = SAMPLE.map((email) => ({
 }));
 
 const ORDER = {
-  customerName: "Priya Raman",
-  description: "Order #2208: walnut desk lamp",
+  customerName: "Daniel Reyes",
+  description: "Brown leather bag",
 };
 
 /** The app's own evidence builder, on sample emails. Sends nothing anywhere. */
@@ -60,7 +67,7 @@ export function LandingDemo() {
       rebuttal: draftRebuttal({
         ...ORDER,
         reason: "product_not_received",
-        amount: "$146.00",
+        amount: "$120.00",
         chargedOn: "November 2, 2026",
         fields: chosen.map(({ field }) => field),
       }),
@@ -80,20 +87,20 @@ export function LandingDemo() {
   return (
     <ol className="grid grid-cols-1 gap-x-6 gap-y-10 lg:grid-cols-[17rem_1fr_1fr]">
       <Step
-        title="A dispute opens"
-        body="It appears here by itself, with the claim and the time you have left."
+        title="A customer asks for their money back"
+        body="You see how much, why, and how long you have to reply."
       >
         <DisputeSlip className="w-full" />
       </Step>
       <Step
-        title="You tick the proof"
-        body="Try it. These are sample emails, and nothing is ticked for you."
+        title="You pick the emails"
+        body="Try it. Tick an email and watch your reply change."
       >
         <EmailChoices emails={EMAILS} ticked={ticked} onToggle={toggle} />
       </Step>
       <Step
-        title="You sign off"
-        body="Read exactly what Stripe will get. Filing is final, so it asks you twice."
+        title="You send your reply"
+        body="Read it first. It asks you twice, because you can only send it once."
       >
         <div className="rounded-lg border bg-card p-5 lg:min-h-[38rem]">
           <EvidenceSummary evidence={evidence} />

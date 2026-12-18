@@ -6,7 +6,7 @@ import { CaseHeader, CaseLoading } from "@/components/case-header";
 import { EvidenceSummary } from "@/components/evidence-summary";
 import { Slip } from "@/components/slip";
 import { SignOff } from "@/components/sign-off";
-import { humanize, needsResponse } from "@/lib/case-display";
+import { needsResponse, statusLabel } from "@/lib/case-display";
 import { findCase, type Case } from "@/lib/cases";
 import { confirmToken } from "@/lib/confirm-token";
 import { evidenceFor } from "@/lib/sign-off";
@@ -20,10 +20,10 @@ async function Review({ item }: { item: Case }) {
       <section className="flex min-w-0 flex-col gap-4">
         <div className="flex items-baseline justify-between gap-4">
           <h2 className="text-2xl font-semibold tracking-tight">
-            What Stripe will get
+            Your reply to the bank
           </h2>
           <Link href={`/cases/${item.id}/edit`} className="text-sm underline">
-            Edit draft
+            Edit
           </Link>
         </div>
         <Slip className="md:p-8">
@@ -56,9 +56,9 @@ async function CaseDetails({
         ) : (
           <p role="status" className="max-w-2xl text-xl leading-relaxed">
             {item.filedAt
-              ? "Your evidence is filed, and the email excerpts are deleted."
-              : "This dispute is closed to new evidence."}{" "}
-            Status: {humanize(item.status)}.
+              ? "Your reply was sent, and we deleted the email text we had saved."
+              : "You can no longer reply to this case."}{" "}
+            {statusLabel(item.status)}.
           </p>
         )}
       </div>

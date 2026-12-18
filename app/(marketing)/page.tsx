@@ -5,6 +5,7 @@ import { WIDTH } from "@/components/band";
 import { ConnectApps } from "@/components/connect-apps";
 import { LandingDemo } from "@/components/landing/demo";
 import { Inboxes } from "@/components/landing/inboxes";
+import { Story } from "@/components/landing/story";
 import { DisputeSlip, EmailSlip } from "@/components/landing/slips";
 import { isConnected } from "@/lib/one";
 import { currentUserId } from "@/lib/session";
@@ -28,7 +29,7 @@ async function ConnectStatus({ tone }: { tone: "marker" | "ink" }) {
         tone === "marker" ? "bg-marker text-ink" : "bg-ink text-paper"
       }`}
     >
-      Open your disputes
+      Open your dashboard
     </Link>
   );
 }
@@ -55,7 +56,7 @@ function Hero() {
             How it works
           </a>
           <a href="#access" className="hover:underline">
-            Access
+            Your safety
           </a>
           <Link href="/dashboard" className="hover:underline">
             Dashboard
@@ -76,8 +77,8 @@ function Hero() {
         <div className="mt-8 grid gap-12 lg:grid-cols-12">
           <div className="flex flex-col items-start gap-8 lg:col-span-5">
             <p className="text-lg leading-relaxed text-pretty text-brand-muted md:text-xl">
-              Dispute Desk finds the emails that answer a Stripe dispute. You
-              choose what to use, and nothing is filed without you.
+              A customer gets their order, then asks the bank for their money
+              back. Dispute Desk finds the emails that prove you delivered.
             </p>
             <Connect tone="marker" />
           </div>
@@ -85,21 +86,21 @@ function Hero() {
           <div className="relative -mb-16 flex flex-col gap-4 lg:col-span-7 lg:-mb-24 lg:block lg:h-[25rem]">
             <DisputeSlip className="lg:absolute lg:top-2 lg:left-0 lg:w-70 lg:-rotate-3" />
             <EmailSlip
-              from="Shop to Priya Raman"
-              subject="Order #2208 was delivered"
+              date="November 2"
+              subject="Order confirmed"
               className="hidden lg:absolute lg:top-8 lg:right-0 lg:block lg:w-80 lg:rotate-2"
             >
-              Signed for at the front door.
+              Payment received: $120.00
             </EmailSlip>
             <EmailSlip
-              from="Priya Raman to shop"
-              subject="Re: Order #2208 was delivered"
+              date="November 6"
+              subject="Your order was delivered"
               className="lg:absolute lg:right-10 lg:bottom-0 lg:w-[27rem] lg:-rotate-1"
             >
               <span className="marker marker-draw [animation-delay:1000ms]">
-                Got it, thank you!
+                Signed for by D. Reyes
               </span>{" "}
-              It looks great on my desk.
+              at 2:12 PM.
             </EmailSlip>
           </div>
         </div>
@@ -110,30 +111,30 @@ function Hero() {
 
 const LEDGER = [
   {
-    title: "One allows",
+    title: "What it can do",
     icon: CheckIcon,
     items: [
-      "Read your disputes, and the charge and customer behind each one",
-      "Add evidence to a dispute",
-      "Search and read Gmail messages",
+      "See who asked for their money back, and for which order",
+      "Add your proof to the case",
+      "Search and read your Gmail",
     ],
   },
   {
-    title: "One blocks",
+    title: "What it is blocked from",
     icon: ProhibitIcon,
     items: [
-      "Sending, drafting or deleting email",
-      "Refunding or charging a customer",
-      "Moving money out of Stripe",
+      "Sending or deleting your emails",
+      "Charging or refunding your customers",
+      "Moving your money",
     ],
   },
   {
-    title: "We choose not to",
+    title: "What it will never do",
     icon: ProhibitIcon,
     items: [
-      "Read an email past its preview",
-      "Tick an email for you",
-      "File anything without your click",
+      "Open a full email. It reads only the short preview",
+      "Choose an email for you",
+      "Send anything before you say yes",
     ],
   },
 ];
@@ -146,7 +147,7 @@ function Access() {
     >
       <div className={`${WIDTH} flex flex-col gap-12`}>
         <h2 className={HEADING}>
-          You&apos;re letting an app near your inbox. The limits should be real.
+          It looks in your email, so you set the rules.
         </h2>
         <div className="grid gap-10 md:grid-cols-3 md:gap-8">
           {LEDGER.map(({ title, icon: Icon, items }) => (
@@ -169,11 +170,11 @@ function Access() {
         <div className="grid items-center gap-6 rounded-2xl bg-paper p-6 text-ink md:grid-cols-2 md:p-10">
           <div>
             <h3 className="text-2xl font-semibold tracking-tight">
-              Don&apos;t take our word for it
+              Try it yourself
             </h3>
             <p className="mt-2 max-w-md text-ink-muted">
               Your dashboard has a button that tries to send an email from your
-              Gmail. One stops it before it gets there.
+              Gmail. One, the service that guards your accounts, stops it.
             </p>
           </div>
           <pre className="overflow-x-auto rounded-lg bg-brand p-5 font-mono text-sm leading-relaxed text-brand-foreground">
@@ -196,20 +197,27 @@ export default function Home() {
         >
           <div className="flex flex-col gap-5">
             <h2 className={HEADING}>
-              A dispute takes the money first. You argue later.
+              Maya sells bags online. This happened to her.
             </h2>
             <p className="max-w-2xl text-lg leading-relaxed text-pretty text-muted-foreground">
-              The bank pulls the payment back, adds a fee and starts a deadline.
-              You usually have the proof. Finding it in time is the hard part.
+              It is called a chargeback. It can happen to anyone who sells
+              online, even when they did everything right.
             </p>
           </div>
-          <Inboxes />
+          <Story />
+          <div className="mt-12 flex flex-col gap-10 md:mt-20">
+            <h2 className={HEADING}>
+              The proof is in her emails. She just has to find it.
+            </h2>
+            <Inboxes />
+          </div>
         </section>
 
         <section id="how" className="bg-card py-20 md:py-28">
           <div className={`${WIDTH} flex flex-col gap-12`}>
             <h2 className={HEADING}>
-              It does the digging. You do the deciding.
+              <span className="block">It finds the proof.</span>{" "}
+              <span className="block">You decide what to send.</span>
             </h2>
             <LandingDemo />
           </div>
@@ -219,12 +227,10 @@ export default function Home() {
 
         <section className="bg-marker py-20 text-ink md:py-28">
           <div className={`${WIDTH} flex flex-col items-start gap-6`}>
-            <h2 className={HEADING}>
-              Your next dispute comes with a deadline.
-            </h2>
+            <h2 className={HEADING}>You sent the order. Keep your money.</h2>
             <p className="max-w-xl text-lg leading-relaxed">
-              Connect now, and Dispute Desk will be ready when it opens. You can
-              give it less access, or take it all back, whenever you like.
+              Connect your shop&apos;s Stripe and Gmail before the next
+              chargeback. You can take back access at any time.
             </p>
             <Connect tone="ink" />
           </div>
@@ -242,7 +248,7 @@ export default function Home() {
             </a>
           </p>
           <p className="text-muted-foreground">
-            A demo app. It works with Stripe test mode only.
+            This is a demo. It works with test payments only.
           </p>
           <a
             href="https://github.com/Tope19/dispute-desk-withone-ai"

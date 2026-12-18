@@ -3,8 +3,8 @@ import type { Case } from "@/lib/cases";
 import type { ReactNode } from "react";
 
 const STAGES: Record<Stage, { label: string; color: string }> = {
-  answer: { label: "Waiting for you", color: "bg-marker" },
-  bank: { label: "With the bank", color: "bg-[#7fd1a8]" },
+  answer: { label: "Needs your reply", color: "bg-marker" },
+  bank: { label: "Bank is deciding", color: "bg-[#7fd1a8]" },
   won: { label: "Won back", color: "bg-paper" },
   lost: { label: "Lost", color: "bg-[#c4604f]" },
   closed: { label: "Closed", color: "bg-brand-line" },
@@ -29,10 +29,10 @@ export function MoneySummary({ cases, action }: Props) {
               <span className="marker rounded-md leading-none">
                 {waiting.join(" + ")}
               </span>{" "}
-              is waiting for your answer
+              needs your reply
             </>
           ) : (
-            "Nothing needs your answer"
+            "Nothing needs your reply"
           )}
         </h1>
         {action}

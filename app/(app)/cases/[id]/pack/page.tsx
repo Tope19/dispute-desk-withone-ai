@@ -23,9 +23,9 @@ async function Pack({ params }: Pick<PageProps<"/cases/[id]/pack">, "params">) {
           </Link>
           <PrintButton />
         </nav>
-        <p>Stripe dispute: {item.disputeId}</p>
+        <p>Case number: {item.disputeId}</p>
         {item.filedAt && (
-          <p>The email excerpts were deleted when this was filed.</p>
+          <p>We deleted the email text when you sent this.</p>
         )}
         <Slip className="md:p-8 print:p-0 print:shadow-none">
           <EvidenceSummary evidence={await evidenceFor(item)} />
@@ -38,7 +38,7 @@ async function Pack({ params }: Pick<PageProps<"/cases/[id]/pack">, "params">) {
 export default function PackPage({ params }: PageProps<"/cases/[id]/pack">) {
   return (
     <main>
-      <Suspense fallback={<CaseLoading label="Preparing the evidence pack…" />}>
+      <Suspense fallback={<CaseLoading label="Getting your copy ready…" />}>
         <Pack params={params} />
       </Suspense>
     </main>

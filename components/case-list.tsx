@@ -3,28 +3,25 @@ import Link from "next/link";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import {
+  claimOf,
   deadline,
   formatDay,
   formatMoney,
-  humanize,
   stageOf,
+  statusLabel,
   type Stage,
 } from "@/lib/case-display";
 import type { Case } from "@/lib/cases";
 
 type Props = { cases: Case[]; now: Date };
 
-const customerOf = (item: Case) =>
-  item.customerName ?? item.customerEmail ?? "Unknown customer";
-
 function nextStep({ rebuttal, savedAt, suggestionCount }: Case) {
-  if (savedAt) return "Saved to Stripe, but not filed yet.";
-  if (rebuttal !== null) return "Your draft is ready to review.";
-  if (!suggestionCount)
-    return "Look for proof in your inbox, or write your side.";
+  if (savedAt) return "Your reply is saved, but not sent yet.";
+  if (rebuttal !== null) return "Your reply is ready to check.";
+  if (!suggestionCount) return "Let's look for proof in your emails.";
   return suggestionCount === 1
-    ? "1 email may help your case."
-    : `${suggestionCount} emails may help your case.`;
+    ? "We found 1 email that may help."
+    : `We found ${suggestionCount} emails that may help.`;
 }
 
 /** The dispute with the nearest deadline. */
@@ -33,9 +30,8 @@ function NextCase({ item, now }: { item: Case; now: Date }) {
     <article className="grid gap-6 rounded-2xl border bg-card p-6 md:grid-cols-[1fr_auto] md:p-8">
       <div className="flex min-w-0 flex-col gap-1">
         <h2 className="text-2xl font-semibold tracking-tight">
-          {humanize(item.reason)}
+          {claimOf(item)}
         </h2>
-        <p className="text-muted-foreground">{customerOf(item)}</p>
         {item.description && (
           <p className="text-muted-foreground">{item.description}</p>
         )}
@@ -50,7 +46,7 @@ function NextCase({ item, now }: { item: Case; now: Date }) {
               {deadline(item.dueBy, now).label}
             </span>{" "}
             <span className="text-muted-foreground">
-              to answer, by {formatDay(item.dueBy)}
+              to reply, by {formatDay(item.dueBy)}
             </span>
           </p>
         )}
@@ -58,7 +54,7 @@ function NextCase({ item, now }: { item: Case; now: Date }) {
       </div>
       <Button asChild size="lg" className="self-end">
         <Link href={`/cases/${item.id}`}>
-          {item.rebuttal === null ? "Build your answer" : "Review your draft"}
+          {item.rebuttal === null ? "Write your reply" : "Check your reply"}
         </Link>
       </Button>
     </article>
@@ -70,7 +66,7 @@ function Status({ item, now }: { item: Case; now: Date }) {
   if (stage !== "answer") {
     return (
       <Badge variant={stage === "won" ? "default" : "secondary"}>
-        {humanize(item.status)}
+        {statusLabel(item.status)}
       </Badge>
     );
   }
@@ -99,11 +95,9 @@ function Rows({ title, cases, now }: Props & { title: string }) {
               className="grid grid-cols-[1fr_auto] items-center gap-x-4 gap-y-1 px-5 py-4 transition-colors hover:bg-accent sm:grid-cols-[1fr_8rem_6rem_auto]"
             >
               <span className="min-w-0">
-                <span className="block font-medium">
-                  {humanize(item.reason)}
-                </span>
+                <span className="block font-medium">{claimOf(item)}</span>
                 <span className="block truncate text-sm text-muted-foreground">
-                  {customerOf(item)}
+                  {item.description}
                 </span>
               </span>
               <span className="row-start-2 sm:row-auto">
@@ -138,14 +132,14 @@ export function CaseList({ cases, now }: Props) {
             You&apos;re all caught up
           </h2>
           <p className="mt-1 text-muted-foreground">
-            When a dispute opens in Stripe, it appears here with its deadline.
+            If a customer asks their bank for money back, you will see it here.
           </p>
         </div>
       )}
-      <Rows title="Also waiting for you" cases={waiting} now={now} />
-      <Rows title="With the bank" cases={inStages("bank")} now={now} />
+      <Rows title="These need a reply too" cases={waiting} now={now} />
+      <Rows title="Bank is deciding" cases={inStages("bank")} now={now} />
       <Rows
-        title="Closed"
+        title="Finished"
         cases={inStages("won", "lost", "closed")}
         now={now}
       />

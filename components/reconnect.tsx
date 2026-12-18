@@ -9,17 +9,19 @@ export function Reconnect({ wasConnected, returnTo }: Props) {
     <Band>
       <section className="flex flex-col items-start gap-6 py-16 md:py-24">
         <h1 className="max-w-3xl text-4xl leading-[1.1] font-semibold tracking-tight text-balance md:text-6xl">
-          {wasConnected ? "Access revoked" : "Connect to see your disputes"}
+          {wasConnected
+            ? "You turned off access"
+            : "Connect your shop to start"}
         </h1>
         <p className="max-w-xl text-lg leading-relaxed text-brand-muted">
           {wasConnected
-            ? "Dispute Desk no longer has the access it needs, so it has stopped. Your saved drafts are safe. Reconnect when you want to carry on."
-            : "It needs Stripe for the disputes and Gmail for the proof. You choose what it can do in each."}
+            ? "Dispute Desk has stopped, because it can no longer see your accounts. Your saved replies are safe. Connect again when you are ready."
+            : "It uses Stripe to see who wants their money back, and Gmail to find your proof. You choose what it can do."}
         </p>
         <ConnectApps
           tone="marker"
           connected={false}
-          label={wasConnected ? "Reconnect" : undefined}
+          label={wasConnected ? "Connect again" : undefined}
           returnTo={returnTo}
         />
       </section>

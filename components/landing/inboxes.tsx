@@ -1,22 +1,23 @@
 const INBOX = [
-  { from: "Shopfront", subject: "Your weekly sales report" },
-  { from: "Mateo Cruz", subject: "Wholesale pricing for 40 lamps?" },
-  { from: "Priya Raman", subject: "Got it, thank you!", proof: true },
-  { from: "Parcel updates", subject: "3 parcels are out for delivery" },
-  { from: "Ines Falk", subject: "Can I change my shade color?" },
-  { from: "You", subject: "Order #2208 was delivered", proof: true },
-  { from: "Accounts", subject: "November invoice attached" },
+  { about: "My shop", subject: "Your sales this week" },
+  { about: "Daniel", subject: "Order confirmed", proof: true },
+  { about: "Grace", subject: "Do you have this bag in red?" },
+  { about: "Daniel", subject: "Payment received", proof: true },
+  { about: "Landlord", subject: "Rent for November" },
+  { about: "Daniel", subject: "Your order is on the way", proof: true },
+  { about: "Ines", subject: "Can I change my address?" },
+  { about: "Daniel", subject: "Delivered and signed for", proof: true },
 ];
 
 function Inbox({ found }: { found: boolean }) {
   return (
     <ul className="flex flex-col rounded-lg bg-paper px-4 py-2 text-ink shadow-slip md:px-6">
-      {INBOX.map(({ from, subject, proof }) => (
+      {INBOX.map(({ about, subject, proof }) => (
         <li
           key={subject}
           className="grid grid-cols-[6.5rem_1fr] gap-3 py-2.5 text-sm md:text-base"
         >
-          <span className="truncate text-ink-muted">{from}</span>
+          <span className="truncate text-ink-muted">{about}</span>
           <span className={found && !proof ? "text-ink-muted" : ""}>
             <span className={found && proof ? "marker font-semibold" : ""}>
               {subject}
@@ -37,10 +38,10 @@ export function Inboxes() {
           <Inbox found={false} />
         </div>
         <figcaption className="max-w-md">
-          <h3 className="text-xl font-semibold">On your own</h3>
+          <h3 className="text-xl font-semibold">Maya on her own</h3>
           <p className="mt-1 text-muted-foreground">
-            The proof is in here. So is everything else, and the deadline is
-            running.
+            The proof is in here. So is everything else, and she is running out
+            of time.
           </p>
         </figcaption>
       </figure>
@@ -49,10 +50,10 @@ export function Inboxes() {
           <Inbox found />
         </div>
         <figcaption className="max-w-md">
-          <h3 className="text-xl font-semibold">With Dispute Desk</h3>
+          <h3 className="text-xl font-semibold">Maya with Dispute Desk</h3>
           <p className="mt-1 text-muted-foreground">
-            It looks only for this customer, around the date of the charge, and
-            shows you what could help.
+            It looks only for emails with Daniel, from around the day he paid.
+            It shows her every step, from paid to delivered.
           </p>
         </figcaption>
       </figure>

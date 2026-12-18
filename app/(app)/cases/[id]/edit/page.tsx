@@ -11,9 +11,8 @@ import { problemOf } from "@/lib/one-errors";
 
 const NOTICES = {
   blocked:
-    "Your One grant doesn't let Dispute Desk search Gmail, so there are no suggestions. You can still write a response.",
-  failed:
-    "We couldn't reach Gmail, so there are no suggestions. Reload to try again.",
+    "You haven't let this app search your Gmail, so we can't look for proof. You can still write a reply.",
+  failed: "We couldn't reach Gmail. Reload the page to try again.",
 };
 
 async function Evidence({ item }: { item: Case }) {
@@ -29,14 +28,15 @@ async function Evidence({ item }: { item: Case }) {
   }
   // Without the emails on screen, saving would drop the earlier selection.
   if (result.problem && saved.length > 0) {
-    return <p role="status">{NOTICES[result.problem]} Your draft is safe.</p>;
+    return <p role="status">{NOTICES[result.problem]} Your reply is safe.</p>;
   }
   return (
     <>
       {result.problem && <p role="status">{NOTICES[result.problem]}</p>}
       {!item.customerEmail && (
         <p role="status">
-          Stripe has no email for this customer, so we can&apos;t search Gmail.
+          We don&apos;t have this customer&apos;s email address, so we
+          can&apos;t search for proof.
         </p>
       )}
       <EvidenceBuilder
@@ -71,7 +71,7 @@ async function EditCase({
       <CaseHeader item={item} />
       <div className={`${WIDTH} flex flex-col gap-6 py-10`}>
         <Suspense
-          fallback={<p role="status">Searching Gmail for this customer…</p>}
+          fallback={<p role="status">Looking for emails with this customer…</p>}
         >
           <Evidence item={item} />
         </Suspense>

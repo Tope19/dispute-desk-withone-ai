@@ -18,10 +18,10 @@ type Props = {
 };
 
 const MESSAGES = {
-  idle: "Saving keeps your draft here. Nothing goes to Stripe.",
+  idle: "Nothing is sent yet. You can check it first.",
   saving: "Saving…",
   error:
-    "We couldn't save your draft. Your changes are still here, so try again.",
+    "We couldn't save it. Your words are still here, so please try again.",
 };
 
 export function EvidenceBuilder(props: Props) {
@@ -75,7 +75,7 @@ export function EvidenceBuilder(props: Props) {
       <div className="flex flex-col gap-5 lg:sticky lg:top-6">
         <div className="flex flex-col gap-2">
           <label htmlFor="rebuttal" className="text-lg font-semibold">
-            Your response
+            Your reply
           </label>
           <textarea
             id="rebuttal"
@@ -97,7 +97,7 @@ export function EvidenceBuilder(props: Props) {
                 setStatus("idle");
               }}
             >
-              Use the suggested draft
+              Use our suggested reply
             </button>
           )}
         </div>
@@ -108,7 +108,7 @@ export function EvidenceBuilder(props: Props) {
             onClick={save}
             disabled={status === "saving" || !rebuttal.trim()}
           >
-            Save and review
+            Save and check
           </Button>
           {savedRebuttal !== null && (
             <Link href={`/cases/${caseId}`} className="text-sm underline">

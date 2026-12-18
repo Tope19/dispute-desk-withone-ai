@@ -16,8 +16,9 @@ import { currentUserId } from "@/lib/session";
 const ACTIVITY_LINES = 7;
 const NOTICES = {
   blocked:
-    "Your One grant doesn't let Dispute Desk read disputes, so this list may be out of date.",
-  failed: "We couldn't reach Stripe, so this list may be out of date.",
+    "You haven't let this app see your cases in Stripe, so this list may be old.",
+  failed:
+    "We couldn't reach Stripe, so this list may be old. Try again in a minute.",
 };
 
 async function Trust({ userId }: { userId: string }) {
@@ -89,7 +90,7 @@ function Loading() {
           role="status"
           className="text-3xl font-semibold tracking-tight md:text-5xl"
         >
-          Checking Stripe…
+          Checking for updates…
         </p>
         <Skeleton className="mt-10 h-24 bg-brand-line" />
       </Band>

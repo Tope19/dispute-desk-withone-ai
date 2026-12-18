@@ -30,7 +30,7 @@ export function LiveCases({ version }: { version: string }) {
       onClick={() => startSync(() => router.refresh())}
       className="border-brand-muted bg-transparent text-brand-foreground hover:bg-brand-line hover:text-brand-foreground dark:border-brand-muted dark:bg-transparent"
     >
-      {syncing ? "Syncing…" : "Sync now"}
+      {syncing ? "Checking…" : "Check for updates"}
     </Button>
   );
 }

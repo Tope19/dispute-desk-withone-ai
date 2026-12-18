@@ -12,22 +12,23 @@ export type RebuttalInput = {
 };
 
 const OPENINGS: Record<string, string> = {
-  fraudulent: "We believe the cardholder made this purchase.",
-  product_not_received: "We dispute the claim that this order was not received.",
+  fraudulent: "We believe the card owner made this payment.",
+  product_not_received:
+    "The customer says this order never arrived. We disagree.",
   product_unacceptable:
-    "We dispute the claim that this order was defective or not as described.",
+    "The customer says this order was faulty or not as described. We disagree.",
   subscription_canceled:
-    "We dispute the claim that this subscription was canceled before the charge.",
-  duplicate: "This charge is for a separate purchase and is not a duplicate.",
-  credit_not_processed: "We dispute the claim that a refund is owed.",
+    "The customer says they canceled before this payment. We disagree.",
+  duplicate: "This payment is for a separate order. It is not a duplicate.",
+  credit_not_processed: "The customer says we owe them a refund. We disagree.",
 };
-const DEFAULT_OPENING = "We believe this charge is valid.";
+const DEFAULT_OPENING = "We believe this payment is correct.";
 
 const SUPPORT: Record<EvidenceField, string> = {
-  receipt: "The order emails below record the purchase.",
-  shipping_documentation: "The shipping emails below record the delivery status.",
-  customer_communication:
-    "The messages below show our correspondence with the customer.",
+  receipt: "The order emails below show the purchase.",
+  shipping_documentation:
+    "The delivery emails below show what happened to the order.",
+  customer_communication: "The messages below are between us and the customer.",
 };
 
 /** A draft to edit. It only mentions evidence the user has ticked. */
@@ -40,7 +41,7 @@ export function draftRebuttal(input: RebuttalInput): string {
     .map((field) => SUPPORT[field]);
   return [
     OPENINGS[input.reason] ?? DEFAULT_OPENING,
-    `The charge of ${input.amount}${item} was made${customer}${date}.`,
+    `The payment of ${input.amount}${item} was made${customer}${date}.`,
     ...support,
   ].join("\n\n");
 }

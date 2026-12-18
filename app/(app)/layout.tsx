@@ -11,10 +11,10 @@ export default function AppLayout({ children }: { children: ReactNode }) {
           </Link>
           <nav aria-label="Main" className="flex gap-6 text-sm">
             <Link href="/dashboard" className="hover:underline">
-              Disputes
+              Dashboard
             </Link>
             <Link href="/dashboard#access" className="hover:underline">
-              Access
+              Your safety
             </Link>
           </nav>
         </div>

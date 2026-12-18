@@ -3,8 +3,8 @@ import type { StripeEvidence } from "@/lib/stripe-evidence";
 const LABELS: Record<keyof StripeEvidence, string> = {
   customer_name: "Customer",
   customer_email_address: "Customer email",
-  product_description: "Product",
-  uncategorized_text: "Response and evidence",
+  product_description: "What they bought",
+  uncategorized_text: "Your reply and proof",
 };
 
 /** Every field that goes to Stripe, as it will be sent. */

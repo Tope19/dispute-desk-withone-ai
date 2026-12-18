@@ -22,10 +22,10 @@ export function FenceTest({ className }: { className: string }) {
 
   return (
     <section className={className}>
-      <h2 className="text-lg font-semibold">Test the fence</h2>
+      <h2 className="text-lg font-semibold">Try to break the rules</h2>
       <p className="text-sm text-muted-foreground">
-        Dispute Desk never asked to send email. Make it try, and see what One
-        says.
+        This app is not allowed to send emails. Make it try, and watch One stop
+        it.
       </p>
       <Button
         type="button"
@@ -37,14 +37,14 @@ export function FenceTest({ className }: { className: string }) {
       </Button>
       <div role="status" className="text-sm empty:hidden">
         {state === "failed" && (
-          <p>The test didn&apos;t finish, so it proves nothing. Try again.</p>
+          <p>The test didn&apos;t finish. Please try again.</p>
         )}
         {typeof state === "object" && !state.blocked && (
-          <p>One did not block this. Check the access you gave Gmail.</p>
+          <p>One did not stop this. Check what you allow for Gmail.</p>
         )}
         {typeof state === "object" && state.blocked && (
           <>
-            <p>One blocked it. Nothing reached Gmail.</p>
+            <p>One stopped it. No email was sent.</p>
             <pre className="mt-2 overflow-x-auto rounded-lg bg-brand p-3 font-mono text-xs leading-relaxed text-brand-foreground">
               {`HTTP ${state.status}\nblockedByGrant: true\nrequest: ${state.requestId}`}
             </pre>

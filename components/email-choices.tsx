@@ -20,14 +20,13 @@ const formatDate = (iso: string) =>
 export function EmailChoices({ emails, ticked, onToggle }: Props) {
   return (
     <fieldset className="flex min-w-0 flex-col gap-3">
-      <legend className="text-lg font-semibold">Emails</legend>
+      <legend className="text-lg font-semibold">Emails that may help</legend>
       <p className="text-sm text-muted-foreground">
-        Only what you tick leaves your inbox.
+        Only the ones you tick will be used.
       </p>
       {emails.length === 0 && (
         <p>
-          No emails with this customer mention the order. You can still write
-          your side.
+          We found no emails with this customer about the order. You can still write your reply.
         </p>
       )}
       {emails.map((email) => (

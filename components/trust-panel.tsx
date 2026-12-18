@@ -68,13 +68,13 @@ export function TrustPanel({ grants, activity }: Props) {
   return (
     <>
       <section className={CARD}>
-        <h2 className="text-lg font-semibold">Your access in One, right now</h2>
+        <h2 className="text-lg font-semibold">What you let it do</h2>
         {grants.map((grant) => (
           <Grant key={grant.app} {...grant} />
         ))}
         <p className="text-sm text-muted-foreground">
-          <OneLink>Open One</OneLink> to narrow or revoke it, under Agents and
-          access. Changes apply from the next call.
+          <OneLink>Open One</OneLink> to change this or take it all back. Look
+          under Agents and access.
         </p>
       </section>
 
@@ -109,8 +109,8 @@ export function TrustPanel({ grants, activity }: Props) {
           ))}
         </ul>
         <p className="text-sm text-muted-foreground">
-          One keeps its own record. <OneLink>Compare them</OneLink> on Dispute
-          Desk&apos;s Activity tab.
+          One keeps its own list too. <OneLink>Compare them</OneLink> on the
+          Activity tab.
         </p>
       </section>
     </>
