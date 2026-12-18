@@ -2,11 +2,12 @@
 
 import { useRouter } from "next/navigation";
 import { useState } from "react";
+import { Button } from "@/components/ui/button";
 import type { FenceResult } from "@/lib/fence";
 
 type State = "idle" | "testing" | "failed" | FenceResult;
 
-export function FenceTest() {
+export function FenceTest({ className }: { className: string }) {
   const router = useRouter();
   const [state, setState] = useState<State>("idle");
 
@@ -20,21 +21,21 @@ export function FenceTest() {
   }
 
   return (
-    <section className="flex flex-col items-start gap-3">
-      <h3 className="font-semibold">Test the fence</h3>
-      <p className="text-sm">
+    <section className={className}>
+      <h2 className="text-lg font-semibold">Test the fence</h2>
+      <p className="text-sm text-muted-foreground">
         Dispute Desk never asked to send email. Make it try, and see what One
         says.
       </p>
-      <button
+      <Button
         type="button"
+        variant="secondary"
         onClick={run}
         disabled={state === "testing"}
-        className="rounded-lg border border-foreground/40 px-4 py-2 font-medium disabled:opacity-60"
       >
         {state === "testing" ? "Trying to send…" : "Try to send an email"}
-      </button>
-      <div role="status" className="w-full text-sm">
+      </Button>
+      <div role="status" className="text-sm empty:hidden">
         {state === "failed" && (
           <p>The test didn&apos;t finish, so it proves nothing. Try again.</p>
         )}
@@ -44,7 +45,7 @@ export function FenceTest() {
         {typeof state === "object" && state.blocked && (
           <>
             <p>One blocked it. Nothing reached Gmail.</p>
-            <pre className="mt-2 overflow-x-auto rounded-lg bg-foreground/5 p-3 font-mono">
+            <pre className="mt-2 overflow-x-auto rounded-lg bg-brand p-3 font-mono text-xs leading-relaxed text-brand-foreground">
               {`HTTP ${state.status}\nblockedByGrant: true\nrequest: ${state.requestId}`}
             </pre>
           </>

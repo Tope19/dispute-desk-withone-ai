@@ -1,5 +1,5 @@
 import { expect, test } from "vitest";
-import { deadline, formatMoney, humanize, recovered } from "./case-display";
+import { deadline, formatMoney, humanize, moneyByStage } from "./case-display";
 
 const now = new Date("2026-12-18T12:00:00Z");
 const inHours = (hours: number) => new Date(now.getTime() + hours * 3_600_000);
@@ -17,15 +17,19 @@ test("formats amounts in the currency's smallest unit", () => {
   expect(formatMoney(4900, "jpy")).toBe("¥4,900");
 });
 
-test("adds up won disputes only, per currency", () => {
-  expect(
-    recovered([
-      { status: "won", amount: 4900, currency: "usd" },
-      { status: "won", amount: 100, currency: "usd" },
-      { status: "won", amount: 2000, currency: "eur" },
-      { status: "lost", amount: 9900, currency: "usd" },
-    ]),
-  ).toEqual(["$50.00", "€20.00"]);
+test("adds up disputed money by stage, per currency", () => {
+  const [usd, eur] = moneyByStage([
+    { status: "needs_response", amount: 4900, currency: "usd" },
+    { status: "under_review", amount: 12900, currency: "usd" },
+    { status: "won", amount: 100, currency: "usd" },
+    { status: "lost", amount: 3000, currency: "usd" },
+    { status: "warning_closed", amount: 777, currency: "usd" },
+    { status: "won", amount: 2000, currency: "eur" },
+  ]);
+  expect(usd.stages.map(({ amount }) => amount)).toEqual([4900, 12900, 100, 3000]);
+  // An inquiry that closed never took any money.
+  expect(usd.total).toBe(20900);
+  expect(eur).toMatchObject({ currency: "eur", total: 2000 });
 });
 
 test("humanizes Stripe's codes", () => {

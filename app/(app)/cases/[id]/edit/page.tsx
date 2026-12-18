@@ -1,7 +1,7 @@
-import Link from "next/link";
 import { notFound, redirect } from "next/navigation";
 import { Suspense } from "react";
-import { CaseHeader } from "@/components/case-header";
+import { WIDTH } from "@/components/band";
+import { CaseHeader, CaseLoading } from "@/components/case-header";
 import { EvidenceBuilder } from "@/components/evidence-builder";
 import { Reconnect } from "@/components/reconnect";
 import { formatMoney, needsResponse } from "@/lib/case-display";
@@ -60,27 +60,30 @@ async function Evidence({ item }: { item: Case }) {
   );
 }
 
-async function EditCase({ params }: Pick<PageProps<"/cases/[id]/edit">, "params">) {
+async function EditCase({
+  params,
+}: Pick<PageProps<"/cases/[id]/edit">, "params">) {
   const item = await findCase(params);
   if (!item) notFound();
   if (!needsResponse(item.status)) redirect(`/cases/${item.id}`);
   return (
     <>
       <CaseHeader item={item} />
-      <Suspense fallback={<p role="status">Searching Gmail for this customer…</p>}>
-        <Evidence item={item} />
-      </Suspense>
+      <div className={`${WIDTH} flex flex-col gap-6 py-10`}>
+        <Suspense
+          fallback={<p role="status">Searching Gmail for this customer…</p>}
+        >
+          <Evidence item={item} />
+        </Suspense>
+      </div>
     </>
   );
 }
 
 export default function EditPage({ params }: PageProps<"/cases/[id]/edit">) {
   return (
-    <main className="mx-auto flex w-full max-w-3xl flex-1 flex-col gap-8 p-6">
-      <Link href="/dashboard" className="self-start text-sm underline">
-        All disputes
-      </Link>
-      <Suspense fallback={<p role="status">Opening the case…</p>}>
+    <main>
+      <Suspense fallback={<CaseLoading label="Opening the case…" />}>
         <EditCase params={params} />
       </Suspense>
     </main>

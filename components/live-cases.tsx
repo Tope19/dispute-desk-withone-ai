@@ -2,6 +2,7 @@
 
 import { useRouter } from "next/navigation";
 import { useEffect, useTransition } from "react";
+import { Button } from "@/components/ui/button";
 
 const POLL_MS = 5000;
 
@@ -22,13 +23,14 @@ export function LiveCases({ version }: { version: string }) {
   }, [router, version]);
 
   return (
-    <button
+    <Button
       type="button"
+      variant="outline"
       disabled={syncing}
       onClick={() => startSync(() => router.refresh())}
-      className="self-start rounded-lg border border-foreground/40 px-4 py-2 text-sm font-medium disabled:opacity-60"
+      className="border-brand-muted bg-transparent text-brand-foreground hover:bg-brand-line hover:text-brand-foreground dark:border-brand-muted dark:bg-transparent"
     >
       {syncing ? "Syncing…" : "Sync now"}
-    </button>
+    </Button>
   );
 }

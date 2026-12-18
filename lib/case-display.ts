@@ -26,6 +26,13 @@ export function formatMoney(amount: number, currency: string): string {
   return format.format(amount / 10 ** digits);
 }
 
+export const formatDay = (date: Date) =>
+  date.toLocaleDateString("en-US", {
+    month: "long",
+    day: "numeric",
+    timeZone: "UTC",
+  });
+
 export function deadline(dueBy: Date, now: Date) {
   const hours = Math.floor((dueBy.getTime() - now.getTime()) / HOUR);
   if (dueBy <= now) return { label: "Deadline passed", urgent: true };
@@ -38,12 +45,35 @@ export function deadline(dueBy: Date, now: Date) {
 
 type Outcome = { status: string; amount: number; currency: string };
 
-/** Won amounts, one total per currency. */
-export function recovered(items: Outcome[]): string[] {
-  const totals = new Map<string, number>();
-  for (const { status, amount, currency } of items) {
-    if (status !== "won") continue;
-    totals.set(currency, (totals.get(currency) ?? 0) + amount);
-  }
-  return [...totals].map(([currency, total]) => formatMoney(total, currency));
+export type Stage = "answer" | "bank" | "won" | "lost" | "closed";
+
+/** Where a case is, from the merchant's side. */
+export function stageOf(status: string): Stage {
+  if (needsResponse(status)) return "answer";
+  if (status === "won") return "won";
+  if (status === "lost" || status === "charge_refunded") return "lost";
+  return CLOSED_STATUSES.includes(status) ? "closed" : "bank";
+}
+
+export type Money = {
+  currency: string;
+  total: number;
+  stages: { stage: Stage; amount: number; count: number }[];
+};
+
+/** Disputed money by stage, one entry per currency. */
+export function moneyByStage(items: Outcome[]): Money[] {
+  const order: Stage[] = ["answer", "bank", "won", "lost"];
+  const currencies = [...new Set(items.map(({ currency }) => currency))];
+  return currencies.map((currency) => {
+    const stages = order.map((stage) => {
+      const matches = items.filter(
+        (item) => item.currency === currency && stageOf(item.status) === stage,
+      );
+      const amount = matches.reduce((sum, item) => sum + item.amount, 0);
+      return { stage, amount, count: matches.length };
+    });
+    const total = stages.reduce((sum, { amount }) => sum + amount, 0);
+    return { currency, total, stages };
+  });
 }
