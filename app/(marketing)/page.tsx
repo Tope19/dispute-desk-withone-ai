@@ -3,6 +3,7 @@ import Link from "next/link";
 import { Suspense } from "react";
 import { WIDTH } from "@/components/band";
 import { ConnectApps } from "@/components/connect-apps";
+import { BuiltOnOne, REPO } from "@/components/landing/built-on-one";
 import { LandingDemo } from "@/components/landing/demo";
 import { Inboxes } from "@/components/landing/inboxes";
 import { Story } from "@/components/landing/story";
@@ -235,9 +236,31 @@ export default function Home() {
             <Connect tone="ink" />
           </div>
         </section>
+
+        <section id="developers" className="py-16 md:py-20">
+          <div className={`${WIDTH} flex flex-col gap-8`}>
+            <div className="flex flex-col gap-3">
+              <h2 className="text-2xl font-semibold tracking-tight md:text-4xl">
+                How it&apos;s built on One
+              </h2>
+              <p className="max-w-2xl text-lg leading-relaxed text-muted-foreground">
+                Building something similar? Follow the{" "}
+                <a href={`${REPO}/blob/main/GUIDE.md`} className="underline">
+                  step-by-step guide
+                </a>{" "}
+                or read the{" "}
+                <a href={REPO} className="underline">
+                  code on GitHub
+                </a>
+                .
+              </p>
+            </div>
+            <BuiltOnOne />
+          </div>
+        </section>
       </main>
 
-      <footer>
+      <footer className="border-t">
         <div
           className={`${WIDTH} flex flex-col gap-4 py-8 text-sm md:flex-row md:items-center md:justify-between`}
         >
@@ -250,10 +273,7 @@ export default function Home() {
           <p className="text-muted-foreground">
             This is a demo. It works with test payments only.
           </p>
-          <a
-            href="https://github.com/Tope19/dispute-desk-withone-ai"
-            className="underline"
-          >
+          <a href={REPO} className="underline">
             Source code
           </a>
         </div>
