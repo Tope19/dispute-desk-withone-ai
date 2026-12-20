@@ -33,10 +33,12 @@ Sometimes the proof will show that the customer is right. Then the engine should
 
 ## How it uses One
 
-- **Connect:** the app asks for seven actions: five in Stripe and two in Gmail. It never asks to send or delete email.
-- **Limits that hold:** if you don't allow it to reply to disputes, One blocks the call. The app keeps your draft so you can send it yourself.
-- **Relay:** disputes in my own Stripe account reach the dashboard in seconds. Relay didn't accept a Connect user's connection, so other users' cases update when they open the dashboard, plus once a day.
+- **Connect:** the app asks for seven actions: five in Stripe and two in Gmail. It never asks to send or delete email. See [one.connect.ts](one.connect.ts), the [route](app/api/one/[action]/route.ts) and the [button](components/connect-apps.tsx).
+- **Limits that hold:** if you don't allow it to reply to disputes, One blocks the call. The app keeps your draft so you can send it yourself. [lib/one.ts](lib/one.ts) makes every call and turns blocked or revoked access into typed errors. The [fence test](components/fence-test.tsx) proves a limit holds.
+- **Relay:** disputes in my own Stripe account reach the dashboard in seconds. Relay didn't accept a Connect user's connection, so other users' cases update when they open the dashboard, plus once a day. See the [Relay route](app/api/relay/stripe/route.ts).
 - **Room to grow:** each new source of proof is another connection with its own limits.
+
+Building something similar? See [GUIDE.md](GUIDE.md) for a step-by-step walkthrough.
 
 ## What I'd do with another week
 
