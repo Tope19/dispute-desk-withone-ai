@@ -117,9 +117,28 @@ Open <http://localhost:3000> and connect. `npm run verify:grant` then checks tha
 - **No user accounts.** A signed cookie links a browser to its access, so a new browser means connecting again.
 - **No file uploads,** for now.
 
+## Where this could go
+
+This demo is one path through a bigger idea: an engine for payment disputes. The steps stay the same wherever the proof lives:
+
+**A dispute arrives → collect proof → a person approves → send → track the result**
+
+Gmail is the first source of proof, and Stripe is the first place it goes. Next would be:
+
+1. **Shopify and delivery companies,** because tracking and proof of delivery are stronger than email text.
+2. **An API for custom shops,** so any store can send its order and delivery records.
+3. **Other payment providers.**
+
+Each new source is another connection with its own limits, so One matters more as the engine grows.
+
+**What exists today:** the case flow, approval before sending, the activity log, events, and one route for every call to One. Finding and storing proof is still written for Gmail, and sending is written for Stripe. A shared layer for sources of proof would come first.
+
+**Who it would serve first:** small and mid-sized online shops. Larger companies would also need automation rules, team roles and reports.
+
+**What already exists:** Stripe's [Smart Disputes](https://docs.stripe.com/disputes/smart-disputes) prepares evidence from data Stripe has, and services such as [Chargeflow](https://www.chargeflow.io) automate chargebacks. Dispute Desk differs in using proof from the shop's own accounts, with the owner choosing what is shared and approving each reply. I haven't yet tested with shop owners whether that is enough to make them choose it.
+
 ## With more time
 
-- More sources of proof: shop systems such as Shopify, and delivery companies.
 - Photos and PDFs as evidence.
 - **Away Mode:** access with an end date.
 - An agent that prepares replies within one user's access, with sending still behind a click.
